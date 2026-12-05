@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="../../assets/pwa/icon-192.png">
+<link rel="canonical" href="https://epic-super.github.io/lab/products/luxury-cabin.html">
+<title>云端行邸 · 超豪华客舱 3D 工程拆解台</title>
+<meta name="description" content="超豪华宽体客舱程序化 3D 拆解：登机玄关、社交吧台、全封闭头等套间、主厨房、盥洗室与淋浴间，逐部位尺寸 / 材料 / 系统接口 / 适航条款 / BOM / 工程校验。">
+<style>
+  :root{color-scheme:dark;--bg:#0a0c11;--bg2:#10141c;--card:#151b25;--line:#2a3342;--txt:#ece6da;--mut:#98a2b3;--gold:#d9b26f;--gold2:#f0d7a5;--wood:#8a5c38;--cyan:#6fd3c7;--red:#ff8a7a;--green:#7fdc9e;--blue:#82b0ff;--violet:#b79bf5;--focus:#d9b26f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:radial-gradient(1200px 560px at 78% -14%,#2a2118 0,transparent 60%),var(--bg);color:var(--txt);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+  button,select,input{font:inherit}:focus-visible{outline:2px solid var(--focus)!important;outline-offset:2px}
+  .app{max-width:1280px;margin:0 auto;padding:14px 16px 56px}
+  .top{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .mark{width:36px;height:36px;border-radius:11px;background:conic-gradient(from 200deg,#8a5c38,#d9b26f,#f0d7a5,#6fd3c7,#8a5c38);box-shadow:0 0 26px #d9b26f45}
+  .brand h1{font-size:16px;letter-spacing:.06em;margin:0}
+  .brand small{display:block;color:var(--mut);font-size:10px;letter-spacing:.15em}
+  .top-links{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .btn{cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--mut);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap}
+  .btn:hover{color:var(--gold2);border-color:var(--gold)}
+  .btn.active,.btn.primary{color:#1a1206;background:var(--gold);border-color:var(--gold);font-weight:700}
+  .btn.warn{color:var(--gold2);border-color:#6b542e}
+  .hero{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(0,1.35fr);gap:16px;padding:18px 0 12px}
+  .eyebrow{color:var(--gold);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase}
+  .hero h2{font-size:clamp(27px,3.6vw,41px);line-height:1.16;margin:11px 0 10px;letter-spacing:.02em}
+  .hero h2 span{color:var(--gold)}
+  .hero p{color:var(--mut);font-size:13.5px;max-width:470px}
+  .note{border-left:3px solid var(--gold);background:#1c1810;color:#d9cdae;font-size:12px;padding:9px 12px;border-radius:0 8px 8px 0;margin-top:13px}
+  .facts{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+  .facts span{font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:14px;padding:3px 10px;background:var(--bg2)}
+  .facts b{color:var(--gold2);font-weight:700;font-variant-numeric:tabular-nums}
+  .viewer{position:relative;border:1px solid var(--line);border-radius:14px;background:#05070b;overflow:hidden;min-height:460px}
+  #stage{display:block;width:100%;height:480px;touch-action:none;cursor:grab}
+  #stage:active{cursor:grabbing}
+  .hud{position:absolute;inset:10px;pointer-events:none;font-size:10px;letter-spacing:.09em;color:#8fa4b8}
+  .hud>span{position:absolute}.tl{top:0;left:0}.tr{top:0;right:0}.bl{bottom:0;left:0}.br{bottom:0;right:0}
+  .hud .box{position:absolute;left:8px;top:24px;font-size:11px;line-height:1.9;letter-spacing:.02em;background:rgba(5,10,16,.68);border:1px solid #35455a;border-radius:7px;padding:7px 10px;color:#c8d8e8;display:none}
+  .viewer.cut .box.cutbox,.viewer.systems .box.sysbox,.viewer.explode .box.expbox{display:block}
+  .hud b{color:var(--gold2)}
+  .labels{position:absolute;inset:0;pointer-events:none}
+  .lab{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;white-space:nowrap;color:var(--txt);background:rgba(9,13,20,.8);border:1px solid #4a4030;border-radius:5px;padding:2px 7px;letter-spacing:.02em;pointer-events:auto;cursor:pointer}
+  .lab:hover,.lab.on{border-color:var(--gold);color:var(--gold2)}
+  .lab:before{content:"";position:absolute;left:-5px;top:50%;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+  .toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
+  .toolbar label{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+  .toolbar input[type=range]{width:110px;accent-color:var(--gold)}
+  .toolbar select,.toolbar input[type=search]{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:5px 8px;font-size:12.5px}
+  .sep{width:1px;height:20px;background:var(--line)}
+  .content{display:grid;grid-template-columns:216px minmax(0,1fr) 272px;gap:12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px}
+  .panel h3{font-size:13px;letter-spacing:.06em;margin:0 0 10px;color:var(--txt)}
+  .panel h3 small{color:var(--mut);font-size:10px;letter-spacing:.08em;margin-left:6px}
+  .tree{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto}
+  .tree li{margin:2px 0}
+  .tree .grp{color:var(--mut);font-size:10.5px;letter-spacing:.1em;margin:9px 0 4px;padding-left:4px}
+  .tree button{width:100%;text-align:left;cursor:pointer;color:var(--mut);background:transparent;border:0;border-left:2px solid transparent;padding:5px 8px;border-radius:4px;font-size:12px}
+  .tree button:hover,.tree button.sel{color:var(--gold2);background:#241d12;border-left-color:var(--gold)}
+  .plist{max-height:390px;overflow:auto;margin-top:8px}
+  .plist button{display:block;width:100%;text-align:left;cursor:pointer;background:transparent;border:1px solid transparent;border-bottom:1px solid #202a36;color:var(--mut);font-size:12px;padding:6px 7px;border-radius:5px}
+  .plist button:hover,.plist button.sel{background:#221c12;border-color:#4a3d25;color:var(--gold2)}
+  .plist button i{display:block;font-style:normal;font-size:10px;color:#718096;letter-spacing:.04em}
+  .info h2{font-size:19px;margin:0 0 2px;color:var(--gold2)}
+  .info .en{color:var(--cyan);font-size:10.5px;letter-spacing:.09em}
+  .badge{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mut);margin:7px 4px 0 0}
+  .badge.A{color:var(--green);border-color:#2c6d4c}.badge.B{color:var(--blue);border-color:#33568c}.badge.C{color:var(--gold);border-color:#6d5a22}.badge.D{color:var(--violet);border-color:#58468d}
+  .info dl{display:grid;grid-template-columns:64px 1fr;gap:6px 8px;margin:12px 0;font-size:12px}
+  .info dt{color:var(--mut)}.info dd{color:#dfe6ef}
+  .info .why{margin-top:10px;padding:9px 11px;border-left:2px solid var(--gold);background:#1c1810;color:#d9cdae;font-size:12px;border-radius:0 8px 8px 0}
+  .info .sub{font-size:11.5px;color:#8fa4b8;background:#0c121b;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:9px;max-height:170px;overflow:auto}
+  .info .sub b{color:var(--gold2);font-weight:600}
+  section.block{margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:11px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .sec-head h3{font-size:16px;letter-spacing:.03em}
+  .sec-head span{font-size:11.5px;color:var(--mut)}
+  .grid{display:grid;gap:12px}.g3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px}
+  .card h4{font-size:13.5px;margin:0 0 7px;color:var(--gold2)}
+  .card p{font-size:12.5px;color:var(--mut)}
+  .card .kv{font-size:11.5px;color:var(--mut);margin-top:6px}.card .kv b{color:var(--txt);font-variant-numeric:tabular-nums}
+  #planWrap{background:#080c12;border:1px solid var(--line);border-radius:12px;padding:8px;display:none}
+  #planSvg{width:100%;height:auto;display:block}
+  .plan-zone{cursor:pointer;stroke:#0a0c11;stroke-width:1.2}
+  .plan-zone:hover{stroke:var(--gold2);stroke-width:2.2}
+  .plan-zone.on{stroke:var(--gold2);stroke-width:2.6}
+  .plan-txt{font-size:9px;fill:#f0e6d2;pointer-events:none;text-anchor:middle}
+  .plan-dim{font-size:8.5px;fill:#8fa4b8;pointer-events:none}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:500;font-size:11px;letter-spacing:.04em}
+  td b{color:var(--txt)}td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--gold2)}
+  .scroll{overflow:auto;max-height:400px;border:1px solid var(--line);border-radius:10px}
+  .calc{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.4fr);gap:14px}
+  .slider{margin:10px 0;font-size:12px;color:var(--mut)}
+  .slider input{width:100%;accent-color:var(--gold)}
+  .slider b{color:var(--gold2);font-variant-numeric:tabular-nums}
+  .verdict{border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px;border:1px solid #2c6d4c;background:#10231a;color:#bfe9cd}
+  .verdict.bad{border-color:#7a3636;background:#251313;color:#ffc9c2}
+  .flow{font-size:12px;color:var(--mut);line-height:1.9}
+  .flow b{color:var(--gold2)}
+  .flow code{background:#0b1119;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--cyan)}
+  .q{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:13px;margin-bottom:9px}
+  .q .qt{font-size:13px;margin-bottom:8px}
+  .q .opts{display:grid;gap:6px}
+  .q button{text-align:left;cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--mut);border-radius:8px;padding:7px 10px;font-size:12.5px}
+  .q button:hover{border-color:var(--gold);color:var(--txt)}
+  .q button.right{color:var(--green);border-color:#2c6d4c;background:#10251c}
+  .q button.wrong{color:var(--red);border-color:#7a3636;background:#251313}
+  .q .ex{display:none;margin-top:8px;font-size:12px;color:#d9cdae;background:#1c1810;border-left:2px solid var(--gold);padding:8px 10px;border-radius:0 7px 7px 0}
+  .q .ex.on{display:block}
+  .score{font-size:12.5px;color:var(--mut);margin-bottom:9px}.score b{color:var(--gold2)}
+  footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--mut);line-height:1.9}
+  .legend{display:flex;gap:11px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--mut)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  @media(max-width:980px){.content{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.calc{grid-template-columns:1fr}#stage{height:400px}}
+</style>
+<script>window.__WB_PUBLIC__=true;</script><style>[data-private]{display:none !important}</style></head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand"><div class="mark"></div><div><h1>云端行邸 · 超豪华客舱 3D 工程拆解台</h1><small>ULTRA-LUXURY WIDEBODY CABIN / VIP MONUMENT ENGINEERING</small></div></div>
+    <div class="top-links">
+      <a class="btn" href="../../index.html" target="_top">← 返回指挥台</a>
+      <button class="btn" id="btnFull" title="全屏查看 3D">⛶ 全屏</button>
+      <button class="btn" id="btnReset">复位视角</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Aerospace / Cabin Interior / Parametric</div>
+      <h2>把一段<span>最豪华的客舱</span><br>按毫米拆开看</h2>
+      <p>12 米宽体机前舱 VIP 模块：登机玄关、社交吧台、四间全封闭头等套间、主厨房、客用盥洗室与淋浴 SPA。每个部位都有可核对的尺寸、材料、系统接口、适航条款与设计取舍，而不是一张好看的效果图。</p>
+      <div class="note">A 级 = 公开规章 / 机型公开参数；B 级 = 航空内饰行业常见工程值；C 级 = 本模块概念设计取值；D 级 = 动画示意。教育级重构，非任何厂商官方工程模型，不用于真实改装施工。</div>
+      <div class="facts">
+        <span>模块长 <b>12.0 m</b></span><span>机身内径 <b>5.84 m</b></span><span>客舱净高 <b>2.35 m</b></span>
+        <span>套间 <b>4 间 / 8 座</b></span><span>部位档案 <b>16 项</b></span><span>中央通道 <b>0.72 m</b></span>
+      </div>
+    </div>
+    <div>
+      <div class="viewer" id="viewer">
+        <canvas id="stage"></canvas>
+        <div class="labels" id="labels"></div>
+        <div class="hud">
+          <span class="tl">CABIN / ZONE A · 12 000 × 5 840 × 2 350 mm</span>
+          <span class="tr" id="camInfo">ORBIT</span>
+          <span class="bl" id="stat">拖拽旋转 · 滚轮缩放 · 右键平移 · 点击部件看档案</span>
+          <span class="br">THREE.JS r128 · 程序化几何</span>
+          <div class="box cutbox"><b>剖切视图</b><br>天花、近侧侧壁与后端隔板已隐藏，保留地板 / 座椅滑轨 / 全部 monument<br>便于核对通道净宽、设备占位与维修可达性；再点「剖切」可看完整外壳</div>
+          <div class="box sysbox"><b>系统管线层</b><br><span style="color:#82b0ff">■ 清水</span> <span style="color:#98a2b3">■ 灰水</span> <span style="color:#b79bf5">■ 真空污水</span> <span style="color:#ff8a7a">■ 115VAC/400Hz</span> <span style="color:#6fd3c7">■ 空调送风</span></div>
+          <div class="box expbox"><b>爆炸图</b><br>各分区沿横向外移，展示内衬 → 地板 → 设备 → 隔断的装配层次</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#8a5c38"></i>胡桃木 / 木皮</span><span><i style="background:#d9b26f"></i>香槟金阳极氧化</span>
+        <span><i style="background:#6fd3c7"></i>系统管线</span><span><i style="background:#82b0ff"></i>玻璃 / 电致变色</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn active" id="btnOverview">全景</button>
+    <button class="btn" id="btnPlan">俯视平面 / 尺寸</button>
+    <button class="btn" id="btnCut">剖切</button>
+    <button class="btn" id="btnExplode">爆炸图</button>
+    <button class="btn" id="btnWire">线框</button>
+    <button class="btn" id="btnSystems">系统管线</button>
+    <span class="sep"></span>
+    <label>灯光
+      <select id="lightSel"><option value="day">日间巡航</option><option value="night">夜间氛围</option><option value="emergency">应急照明</option></select>
+    </label>
+    <span class="sep"></span>
+    <label>分区 <select id="zoneSel"><option value="all">全部</option></select></label>
+    <span class="sep"></span>
+    <label>搜索 <input type="search" id="partFilter" placeholder="部件 / 材料 / 条款" style="width:150px"></label>
+  </div>
+
+  <div id="planWrap"><svg id="planSvg" viewBox="0 0 1240 620" role="img" aria-label="客舱俯视平面与尺寸标注"></svg></div>
+
+  <div class="content">
+    <div class="panel">
+      <h3>分区导航<small>ZONES</small></h3>
+      <ul class="tree" id="zoneTree"></ul>
+      <h3 style="margin-top:14px">部件档案<small id="partCount"></small></h3>
+      <div class="plist" id="partList"></div>
+    </div>
+
+    <div class="panel">
+      <h3>工程校验<small>可交互 · 输入即算</small></h3>
+      <div class="calc">
+        <div>
+          <div class="slider">乘客数 <b id="paxV">6</b> 人（上限 8）<br><input type="range" id="pax" min="1" max="8" value="6"></div>
+          <div class="slider">航段时长 <b id="hoursV">12</b> h<br><input type="range" id="hours" min="2" max="18" value="12"></div>
+          <div class="slider">淋浴次数 <b id="showersV">2</b> 次（每次限时 5 min）<br><input type="range" id="showers" min="0" max="6" value="2"></div>
+          <div class="slider">随身行李 <b id="bagsV">6</b> 件 × 12 kg<br><input type="range" id="bags" min="0" max="16" value="6"></div>
+          <p style="font-size:11.5px;color:var(--mut);margin-top:12px">滑块驱动清水 / 污水 / 电耗 / 餐次 / 重心五项实时核算；阈值取本模块设计值，超限会给出具体缺口。</p>
+        </div>
+        <div>
+          <div class="verdict" id="calcVerdict"></div>
+          <div class="scroll" style="max-height:250px"><table id="calcOut"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel info" id="infoPanel">
+      <h3>部位档案<small>PART DOSSIER</small></h3>
+      <div id="infoBox"></div>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="sec-head"><h3>一、为什么这样布置</h3><span>动线 · 隐私 · 重心 · 适航，四条约束同时成立才叫"合理"</span></div>
+    <div class="grid g3" id="whyCards"></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h3>二、四大系统原理</h3><span>电气 / 给排水 / 空调 / 照明与应急</span></div>
+    <div class="grid g2" id="sysCards"></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h3>三、物料清单 BOM</h3><span id="bomSum"></span></div>
+    <div class="toolbar" style="margin:0 0 10px">
+      <label>过滤 <input type="search" id="bomFilter" placeholder="名称 / 分区 / 材料" style="width:200px"></label>
+      <button class="btn" id="bomAll">显示全部</button>
+      <span style="font-size:11.5px;color:var(--mut)">质量为教育级估算（C 级），仅用于重心与量级核查。</span>
+    </div>
+    <div class="scroll"><table id="bomTable"></table></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h3>四、适航与规范对照</h3><span>条款号用于指明约束来源，数值为本模块的设计响应</span></div>
+    <div class="scroll" style="max-height:320px"><table id="certTable"></table></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h3>五、8 题自测</h3><span>本地保存最高分</span></div>
+    <div class="score" id="quizScore"></div>
+    <div id="quizBox"></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h3>六、资料口径与可信度</h3><span>A 官方/规章 · B 行业工程值 · C 概念设计 · D 示意</span></div>
+    <div class="grid g2" id="srcBox"></div>
+  </section>
+
+  <footer>
+    纯前端 · 零外部运行时依赖（Three.js 取工作台本地 lib/three/three.min.js）· 自测成绩存本机 localStorage。机身内衬、吧台、套间、厨房、盥洗与管线全部由代码程序化生成，不加载外部模型，file:// 可直开、离线可用。<br>
+    尺寸与质量为公开参数取整与教育级估算；本页不是适航符合性文件，也不是任何机型的官方内饰图，不能作为改装、制造或审定的依据。—— 「航空 · 客舱工程」子系统 · 集成入口位于主站「豪华客舱 3D」与 Lab 产品库。
+  </footer>
+</div>
+
+<script src="../../lib/three/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var T = window.THREE;
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s,root){ return Array.prototype.slice.call((root||document).querySelectorAll(s)); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function notify(){ try{ parent.postMessage({__wbResize:true,id:"luxuryCabinFrame",h:document.documentElement.scrollHeight},"*"); }catch(e){} }
+
+/* ------------------------------------------------------------------ 1. 数据层 */
+/* 坐标：X 沿机身纵向（0 = 前登机门隔板，12 = 后隔板，单位 m）；Y 从地板向上；Z 横向（0 = 中线）。 */
+var CABIN = { L:12.0, W:5.84, FLOOR_W:5.40, H:2.35, AISLE:0.72, DOOR_W:1.07, DOOR_H:1.85,
+              WIN_CY:1.45, WIN_W:0.28, WIN_H:0.40, SUITE_H:1.62, WATER:120, PAX_MAX:8 };
+
+/* 分区：X 区间用于俯视图、爆炸图与相机预设；颜色只用于平面图标注。 */
+var ZONES = [
+  {id:"S", n:"壳体结构", x0:0,    x1:12,   c:"#39485c", cam:[14.0,5.8,9.8, 6,1.10,0]},
+  {id:"E", n:"登机玄关", x0:0,    x1:1.4,  c:"#6b5334", cam:[3.6,2.4,4.4, 0.7,1.2,0]},
+  {id:"B", n:"社交吧台", x0:1.4,  x1:3.6,  c:"#8a5c38", cam:[5.6,2.6,4.8, 2.5,1.1,-0.7]},
+  {id:"F", n:"头等套间", x0:3.6,  x1:8.4,  c:"#4b5d7a", cam:[9.6,3.4,5.6, 6.0,1.0,0]},
+  {id:"G", n:"主厨房",   x0:8.4,  x1:9.8,  c:"#4e6b5a", cam:[11.0,2.8,4.4, 9.1,1.2,1.0]},
+  {id:"L", n:"盥洗 / 淋浴", x0:9.8, x1:11.2, c:"#3f6a72", cam:[12.2,2.7,4.3, 10.5,1.15,-0.6]},
+  {id:"A", n:"后区 / 应急", x0:11.2, x1:12.0, c:"#6a4a4a", cam:[13.6,2.6,3.6, 11.6,1.2,0]}
+];
+function zone(id){ for(var i=0;i<ZONES.length;i++){ if(ZONES[i].id===id) return ZONES[i]; } return ZONES[0]; }
+
+/* 16 个部位档案。items = BOM 明细（质量 kg，教育级估算）；所有合计都在运行时求和，避免手抄漂移。 */
+var PARTS = [
+  {id:"shell", z:"S", n:"机身内衬 / 侧壁隔音包", en:"Sidewall Liner & Acoustic Blanket", lvl:"B",
+   dim:"12 000 mm × 内径 5 840 mm；内衬板厚 12 mm，隔音包 25–40 mm",
+   mat:"Nomex / 铝蜂窝夹层 + 酚醛预浸料面板；玻璃纤维隔音包（防水膜封装）",
+   finish:"内表面胡桃木皮 0.6 mm（阻燃清漆）+ 香槟金铝型材收边；可拆快卸扣",
+   mount:"挂装在机身框隔振支架上，与结构间留 ≥ 15 mm 热胀/形变间隙；不参与承载",
+   sys:"穿过侧壁的 EWIS 线束、空调支管、氧气管路均留防火穿墙套与可达检修口",
+   cert:"25.853(a)(d) 阻燃 / 烟密度 / 热释放；25.561 静载；ABD0031、BSS 7238/7239",
+   ergo:"侧壁在 1.0–1.8 m 高度内倾约 6°，坐着不碰头；舷窗中心 1 450 mm 对齐坐姿视线",
+   maint:"每块内衬独立编号，单块可在 15 min 内拆除；隔音包受潮即整包更换，不做局部烘干",
+   why:"豪华感来自大面积连续曲面与无缝收边，但每一块都必须能单独拆——侧壁后面是线束、氧气管与空调支管，检修可达性比视觉更优先。",
+   risk:"隔音包吸湿增重、木皮开裂、快卸件松动产生客舱异响；舷窗周边冷凝水需导流到排水槽",
+   cam:[8.2,2.8,7.4, 4.0,1.4,-2.2], lab:[4.0,2.0,-2.5],
+   items:[{n:"侧壁蜂窝内衬板",dim:"约 56 m² / t12",m:240,note:"含快卸扣与边框"},
+          {n:"隔音 / 隔热包",dim:"25–40 mm",m:95,note:"玻璃纤维 + 防水膜"},
+          {n:"舷窗组件 × 10",dim:"280 × 400 mm",m:38,note:"双层亚克力 + 密封框"},
+          {n:"电动遮阳板 × 10",dim:"电致变色",m:24,note:"断电默认透光"},
+          {n:"木皮装饰板",dim:"0.6 mm 木皮",m:68,note:"阻燃清漆"},
+          {n:"隔振支架 / 紧固件",dim:"—",m:45,note:"不参与机身承载"}]},
+
+  {id:"floor", z:"S", n:"地板系统 / 座椅滑轨", en:"Floor Panel, Seat Tracks & Carpet", lvl:"B",
+   dim:"地板宽 5 400 mm；蜂窝板厚 20 mm；6 条纵向座椅滑轨（节距 25.4 mm）",
+   mat:"铝蜂窝 + 碳纤维/酚醛面板；滑轨 7075-T6 阳极氧化；羊毛-尼龙混纺地毯",
+   finish:"地毯 8 mm 阻燃底背，块毯分區可拆；滑轨盖板与地毯齐平",
+   mount:"地板梁通过剪切销与机身框连接；滑轨承担 16g 动态座椅载荷并传力到地板梁",
+   sys:"地板下走清水 / 灰水 / 真空管与 EWIS 主干；每 1.2 m 设一个可达口盖",
+   cert:"25.561(b)(2) 9g 前向 / 6g 向下；25.562 座椅动态载荷传导；25.853 地毯阻燃",
+   ergo:"通道净宽 720 mm 从滑轨盖板边缘量起；门槛高差 ≤ 6 mm，防绊倒",
+   maint:"块毯脏污单块更换；滑轨槽每 A 检清洁并查异物，防止座椅锁销无法到位",
+   why:"滑轨不是「给座椅拧螺丝的槽」，而是 16g 冲击下把人、座椅的力传回机身框的主承力路径；所以套间与吧椅都必须坐落在滑轨或等效硬点上。",
+   risk:"滑轨槽内异物 / 腐蚀导致锁销假到位；地板下管路接头渗漏先表现为地毯返潮",
+   cam:[7.0,2.0,5.0, 5.2,0.15,0], lab:[5.2,0.25,1.9],
+   items:[{n:"地板蜂窝板",dim:"64.8 m² / t20",m:330,note:"含防潮层"},
+          {n:"座椅滑轨 × 6",dim:"L12 m / 25.4 mm 节距",m:96,note:"主承力件"},
+          {n:"地毯（块毯）",dim:"8 mm",m:42,note:"阻燃底背"},
+          {n:"滑轨盖板 / 压条",dim:"—",m:18,note:"与地毯齐平"},
+          {n:"隔音垫 / 防潮层",dim:"—",m:26,note:"地板下"},
+          {n:"地板应急标识",dim:"光致发光条",m:4,note:"25.812(e)"}]},
+
+  {id:"ceiling", z:"S", n:"拱形天花 / PSU 旅客服务组件", en:"Curved Ceiling & Passenger Service Unit", lvl:"B",
+   dim:"中央净高 2 350 mm；吊顶曲面矢高 180 mm；PSU 沿通道每 1 200 mm 一组",
+   mat:"GFRP 蜂窝吊顶板；PC/ABS 阻燃 PSU 壳体；PMMA 导光灯带",
+   finish:"哑光奶白 + 香槟金灯槽；全部为可拆卡扣，无外露螺钉",
+   mount:"吊挂在机身顶部支架，与侧壁内衬之间留连续 8 mm 缝隙作回风通道",
+   sys:"内含化学氧发生器舱、个人出风口、阅读灯、呼唤铃、应急照明与广播扬声器",
+   cert:"25.853 阻燃；25.1441/25.1443 氧气设备；25.812 应急照明；25.831 通风",
+   ergo:"出风口风速 ≤ 2.5 m/s 且不直吹头部；阅读灯照度 150–300 lx 可调",
+   maint:"PSU 整组可向下翻出更换氧发生器；灯带按色温分组更换，避免新旧混色",
+   why:"天花最重要的功能不是好看，是容纳氧气、送风、照明、广播和回风；所以套间隔断只做到 1 620 mm，上方留 730 mm 连续空间，绝不切断天花系统。",
+   risk:"氧发生器有有效期与高温风险；灯带驱动散热不良会变色；回风缝被装饰件堵住会造成局部闷热",
+   cam:[6.8,3.4,4.2, 5.0,2.1,0], lab:[5.0,2.28,0],
+   items:[{n:"中央拱形吊顶",dim:"L12 m / 矢高 180",m:145,note:"GFRP 蜂窝"},
+          {n:"灯槽 / 氛围灯带",dim:"2700–6500 K",m:32,note:"DALI 调光"},
+          {n:"PSU 组件 × 10",dim:"每 1 200 mm",m:55,note:"含扬声器 / 呼唤铃"},
+          {n:"化学氧发生器舱 × 10",dim:"≥ 15 min",m:22,note:"有效期受控"},
+          {n:"个人出风口 × 10",dim:"≤ 2.5 m/s",m:12,note:"可调角度"},
+          {n:"应急照明条",dim:"独立 28 VDC",m:8,note:"≥ 10 min"}]},
+
+  {id:"entry", z:"E", n:"登机玄关 / 迎宾与衣帽", en:"Entry Vestibule, Welcome Console & Wardrobe", lvl:"C",
+   dim:"X 0–1 400 mm；门净宽 1 070 × 净高 1 850 mm；迎宾柜深 380 mm",
+   mat:"铝蜂窝柜体 + 胡桃木皮；石材台面；皮革包覆跳座椅",
+   finish:"迎宾铭牌背光；柜门阻尼铰链 + 飞行锁止（起飞/降落自动锁）",
+   mount:"柜体底脚锚在地板滑轨硬点，顶部与侧壁软连接，避免机身变形顶裂柜体",
+   sys:"门区照明与登机音乐、乘务面板、门状态指示、应急滑梯/救生包存放位",
+   cert:"25.807 出口；25.813 出口通道；25.561 9g 柜体约束；25.853 阻燃",
+   ergo:"门区留 1 400 mm 纵深，两人带行李交错通行；衣帽柜挂衣杆高 1 550 mm",
+   maint:"门槛排水槽每航后清理；飞行锁止做功能测试，杜绝滑行中柜门甩出",
+   why:"第一眼的豪华在玄关，但真正的设计约束是「不能挡住出口」：所有柜体都贴侧壁，门区通道在满载行李时仍保持 1 070 mm 净宽。",
+   risk:"行李堆在门区、柜门未锁、门槛积冰/积水",
+   cam:[3.6,2.4,4.4, 0.7,1.2,0], lab:[0.8,1.9,0],
+   items:[{n:"迎宾柜 / 石材台面",dim:"1 400 × 380 mm",m:62,note:"含背光铭牌"},
+          {n:"衣帽柜",dim:"1 400 × 450 mm",m:48,note:"飞行锁止"},
+          {n:"乘务跳座椅 × 2",dim:"折叠式",m:34,note:"16g 约束"},
+          {n:"门框 / 门槛组件",dim:"1 070 × 1 850",m:30,note:"含排水槽"},
+          {n:"玄关屏风",dim:"半透夹丝玻璃",m:26,note:"不遮挡出口标识"},
+          {n:"迎宾照明 / 铭牌",dim:"—",m:6,note:"独立回路"}]},
+
+  {id:"bar", z:"B", n:"社交吧台 / 酒廊主体", en:"Lounge Bar Monument", lvl:"C",
+   dim:"X 1 400–3 600；弧形台面长 2 200 mm、台面高 1 080 mm、进深 620 mm",
+   mat:"铝蜂窝柜体（减重）+ 可丽耐/薄石材台面 + 胡桃木皮 + 香槟金收边",
+   finish:"背面 3 层背光酒架（亚克力灯箱）；台面下连续 2 700 K 灯带；踢脚内凹 80 mm",
+   mount:"底部 4 点锚在地板滑轨硬点，背部两点与侧壁支架连接；整体按 9g 前向校核",
+   sys:"220 V / 50 Hz 逆变器供电（制冰、双温酒柜、冷藏抽屉）；清水支管 + 水槽 + 灰水返回；排风防酒气",
+   cert:"25.561 9g 前向；25.853 阻燃；25.851 灭火可达；EWIS 25.869",
+   ergo:"吧台前留 900 mm 站位；吧椅座高 760 mm、脚踏高 260 mm；台面下沿不留锐角",
+   maint:"制冰机与酒柜为可抽拉模块，前侧检修，无需拆台面；台面接缝每季度重做密封",
+   why:"把吧台放在前舱而不是机尾，是因为清水 / 灰水主管、配电与排风在前舱更易接入；同时它的重量给偏重的后厨房/盥洗做前部配重。",
+   risk:"液体在颠簸中溢出渗入地板下 EWIS；玻璃器皿必须收进带锁柜；起飞降落切断制冰与加热",
+   cam:[5.6,2.6,4.8, 2.5,1.1,-0.7], lab:[2.5,1.55,-2.0],
+   items:[{n:"弧形吧台柜体",dim:"2 200 × 620 × 1 080",m:118,note:"铝蜂窝"},
+          {n:"可丽耐 / 石材台面",dim:"t20 一体成型",m:46,note:"无缝挡水沿"},
+          {n:"双温酒柜",dim:"12 ℃ / 18 ℃",m:42,note:"抽拉模块"},
+          {n:"制冰机",dim:"约 8 kg / 日",m:18,note:"起飞断电互锁"},
+          {n:"背光酒架 / 杯架",dim:"3 层",m:12,note:"带锁玻璃器皿柜"},
+          {n:"水槽 + 龙头",dim:"单槽",m:9,note:"清水 / 灰水"},
+          {n:"冷藏抽屉 × 2",dim:"—",m:24,note:"前侧检修"},
+          {n:"灯带 / 脚踏 / 收边",dim:"2700 K",m:15,note:"含踢脚"}]},
+
+  {id:"stool", z:"B", n:"吧椅（16g 约束）", en:"Bar Stools with 16g Restraint", lvl:"C",
+   dim:"座高 760 mm、座宽 420 mm、脚踏高 260 mm；3 张，纵向间距 700 mm",
+   mat:"铝合金骨架 + 冷发泡聚氨酯 + 半苯胺皮革（阻燃处理）",
+   finish:"底座法兰香槟金阳极氧化；旋转机构带飞行锁止销",
+   mount:"地板滑轨专用锁座，4 点固定；每座配两点式安全带与收卷器",
+   sys:"仅机械；座椅下方地板内预留 28 VDC 备用线（未启用）",
+   cert:"25.562 动态 16g（等效座椅要求）/ SAE AS8049A；25.785 约束；25.561 9g",
+   ergo:"坐姿视线与吧台台面、酒柜中层齐平；椅背高 620 mm 提供侧向支撑",
+   maint:"每次航前确认锁止销到位与安全带回卷；皮革按阻燃清洁剂维护，禁用含硅上光剂",
+   why:"机上吧椅不是家具，是「有人坐的座椅」：必须有约束装置、必须通过冲击载荷、必须在滑行/起降时锁止朝向。豪华外观之下是座椅适航逻辑。",
+   risk:"旋转未锁、安全带藏进座垫下、吧椅在 turbulence 中移位",
+   cam:[5.2,2.2,4.4, 2.6,0.9,-1.1], lab:[2.6,1.25,-1.5],
+   items:[{n:"吧椅 × 3",dim:"座高 760",m:54,note:"18 kg / 张"},
+          {n:"16g 地板锁座 × 3",dim:"滑轨硬点",m:12,note:"4 点固定"},
+          {n:"安全带 / 收卷器 × 3",dim:"两点式",m:6,note:"带预紧"},
+          {n:"旋转锁止 / 脚踏",dim:"—",m:4,note:"飞行锁止"}]},
+
+  {id:"lounge", z:"B", n:"右舷双人卡座 / 餐桌", en:"Starboard Divan & Dining Table", lvl:"C",
+   dim:"卡座长 1 600 mm、座深 560 mm；餐桌 900 × 620 mm，高 720 mm",
+   mat:"阻燃泡棉 + 羊毛混纺面料；餐桌胡桃木实木封边 + 铝蜂窝芯",
+   finish:"桌面皮革嵌片（防滑）；桌腿单点立柱 + 地板锁座；桌角 R ≥ 20 mm",
+   mount:"卡座底部锚滑轨，靠背与侧壁软连接；餐桌为快拆式，起降收起锁定",
+   sys:"侧壁 220 V 与 USB-C 插座；卡座上方独立阅读灯与个人出风口",
+   cert:"25.561 9g；25.785 约束；25.853 阻燃；25.789 行李约束",
+   ergo:"对坐膝部净空 ≥ 620 mm；卡座坐姿可看到舷窗与吧台，避免背对客舱",
+   maint:"桌腿锁座每 A 检查间隙；面料按批次留备件，避免局部换色差",
+   why:"吧台对面必须有一个「不喝酒也能坐」的位置，社交区才成立；餐桌做快拆，是为了起降时把这段横向通道完整还给应急动线。",
+   risk:"桌面未收起 / 未锁、热饮无杯托约束、卡座下方行李未固定",
+   cam:[5.4,2.4,-4.4, 2.6,1.1,1.6], lab:[2.6,1.5,2.0],
+   items:[{n:"双人卡座",dim:"1 600 × 560",m:72,note:"含侧壁软连接"},
+          {n:"快拆餐桌",dim:"900 × 620 × 720",m:18,note:"起降收起"},
+          {n:"32″ 显示屏",dim:"4K",m:11,note:"防眩"},
+          {n:"侧壁储物 / 杯托",dim:"带锁",m:14,note:"热饮约束"},
+          {n:"阅读灯 / 出风口",dim:"—",m:3,note:"独立控制"}]},
+
+  {id:"suite", z:"F", n:"全封闭头等套间 / 隔断与隐私门", en:"First Suite Partitions & Privacy Doors", lvl:"C",
+   dim:"单间 2 300 × 1 300 mm；隔断高 1 620 mm；门净宽 620 mm；4 间 1-2-1 交错",
+   mat:"铝蜂窝隔板 + 胡桃木皮；电致变色夹胶玻璃门；香槟金型材边框",
+   finish:"内侧织物吸音软包（NRC ≥ 0.6）；门底留 60 mm 通风缝，顶部留 730 mm 回流",
+   mount:"隔断底脚坐滑轨硬点，顶部用可调拉杆与天花支架连接；门为上部吊轨 + 下部导向",
+   sys:"门位开关联动套间照明 / IFE；断电时玻璃默认透光、门可手动旁开（应急释放）",
+   cert:"25.561 9g 前向隔断；25.853 阻燃；25.812 出口标识不被遮挡；25.1441 氧气可达",
+   ergo:"门把手高 1 050 mm；内净宽 1 300 mm 允许坐姿转身；隔断高度不遮挡舷窗视线",
+   maint:"吊轨每季度清洁并调平；电致变色膜失效按单点更换，不整门报废",
+   why:"套间只做 1 620 mm 高是刻意的：上方留出连续的氧面罩落下路径、空调回流、广播声场与应急照明视线。全高封闭在这段客舱里不成立。",
+   risk:"门在颠簸中滑开、应急释放被行李挡住、玻璃断电变不透明影响乘务观察",
+   cam:[9.2,2.8,4.6, 6.0,1.1,-1.4], lab:[6.0,1.9,-1.6],
+   items:[{n:"套间隔断 × 4",dim:"2 300 × 1 620",m:208,note:"52 kg / 间"},
+          {n:"滑动隐私门 × 4",dim:"净宽 620",m:96,note:"上吊轨"},
+          {n:"电致变色玻璃 × 4",dim:"夹胶",m:44,note:"断电透光"},
+          {n:"门锁 / 应急释放",dim:"—",m:12,note:"可手动旁开"},
+          {n:"顶部回流格栅",dim:"730 mm 连续",m:16,note:"不切断天花系统"}]},
+
+  {id:"seat", z:"F", n:"头等舱座椅 / 全平躺床", en:"First Class Seat & Full-Flat Bed", lvl:"A",
+   dim:"座宽 560 mm、靠背高 1 180 mm、平躺床长 2 050 × 宽 760 mm、座高 430 mm",
+   mat:"镁铝/碳纤维骨架 + 多层冷发泡 + 半苯胺皮革；床垫高回弹泡棉 + 阻燃针织套",
+   finish:"双缝线皮革、金属件 PVD 香槟金；所有边缘 R ≥ 10 mm",
+   mount:"4 点座椅滑轨锁销，按 16g 动态脉冲传力到地板梁；腰带 + 双肩带 + 预紧器",
+   sys:"28 VDC 电动调节（冗余手动释放）、座椅加热/通风、按摩气泵、USB-C PD 60 W",
+   cert:"25.562 动态 16g / 44 ft/s；TSO-C127a、SAE AS8049A；25.785 卧铺约束；25.853",
+   ergo:"16g 姿态下膝部与前隔断净距 ≥ 250 mm；平躺 2 050 mm 覆盖 P99 成人身高；零重力角 128°±4°",
+   maint:"每次 C 检复核锁销与预紧器；平躺机构做满行程循环，禁止带异物强行复位",
+   why:"豪华座椅的第一个指标不是皮质，是「在 16g 冲击里人还被约束住、力还能传回地板梁」。所以床长、滑轨、肩带、隔断净距是一组联算量，不能各画各的。",
+   risk:"平躺时未系安全带（巡航中睡眠）、锁销假到位、机构夹入异物、皮革阻燃层被磨损",
+   cam:[8.6,2.2,3.2, 5.2,0.75,-1.6], lab:[5.2,1.0,-1.9],
+   items:[{n:"座椅骨架 × 4",dim:"镁铝 / 碳纤维",m:176,note:"44 kg / 张"},
+          {n:"16g 约束机构 / 预紧器",dim:"—",m:32,note:"25.562"},
+          {n:"全平躺床垫 × 4",dim:"2 050 × 760",m:36,note:"阻燃针织套"},
+          {n:"皮革包覆 / 软包",dim:"半苯胺",m:28,note:"阻燃处理"},
+          {n:"肩带 / 腰带 × 4",dim:"5 点式等效",m:16,note:"含收卷器"},
+          {n:"电动机构 / 线束",dim:"28 VDC",m:40,note:"手动冗余释放"},
+          {n:"扶手 / 储物 / 杯托",dim:"—",m:20,note:"带锁"}]},
+
+  {id:"amenity", z:"F", n:"套间 amenities / IFE 与私人储物", en:"Suite Amenities, IFE & Personal Storage", lvl:"C",
+   dim:"32″ 4K 屏（距视点 1 100 mm）、迷你吧 320 × 400 mm、衣柜 400 × 550 mm",
+   mat:"阻燃 PC/ABS 面板、铝型材散热框、木皮柜门、织物软包",
+   finish:"屏幕防眩 AG 镀层；所有柜门带飞行锁止；充电区嵌入台面无外露线缆",
+   sys:"IFE 千兆以太网 + 115 VAC/400 Hz → 220 V/50 Hz 客舱插座、USB-C PD 60 W；套间温控与灯光面板接客舱总线",
+   cert:"25.869 EWIS；25.853 阻燃；25.789 储物柜 9g 约束；DO-160G 环境条件",
+   ergo:"屏幕中心高 1 150 mm 对齐躺姿视线；充电口在手边 450 mm 内；衣柜挂杆 1 400 mm",
+   maint:"屏幕与电源模块为前维护抽拉件；每季度清理散热风道滤网，避免高空低气压下过热",
+   why:"每套间约 350 W 的用电不是「插上就行」：IFE、充电、迷你吧、温控都要经过逆变器与独立断路器，起飞降落由客舱联锁统一卸载。",
+   risk:"乘客自带大功率电器、插座过载、柜门未锁、屏幕散热风道被寝具遮挡",
+   cam:[8.0,2.0,-3.4, 5.0,1.1,1.7], lab:[5.0,1.5,2.0],
+   items:[{n:"32″ 4K IFE 屏 × 4",dim:"AG 防眩",m:44,note:"11 kg / 台"},
+          {n:"迷你吧 × 4",dim:"320 × 400",m:28,note:"带锁"},
+          {n:"独立衣柜 × 4",dim:"400 × 550",m:36,note:"飞行锁止"},
+          {n:"电源 / USB-C 模块 × 4",dim:"PD 60 W",m:16,note:"独立断路器"},
+          {n:"温控 / 灯光面板 × 4",dim:"—",m:8,note:"客舱总线"},
+          {n:"遮阳控制器 / IFE 手柄",dim:"—",m:10,note:"含线束"}]},
+
+  {id:"galley", z:"G", n:"主厨房 Galley", en:"Main Galley Monument", lvl:"B",
+   dim:"X 8 400–9 800；沿右舷 L 形布置 2 800 × 600 mm 台面，高 900 mm",
+   mat:"铝蜂窝柜体 + 不锈钢台面/内胆；阻燃铰接件；抽屉滚珠滑轨带双锁扣",
+   finish:"外露面木皮 + 香槟金拉手；内胆全不锈钢可湿洗，角部 R ≥ 12 mm",
+   mount:"柜体底部锚滑轨硬点，顶部与侧壁支架拉杆连接；餐车位地板处加加强板",
+   sys:"115 VAC/400 Hz 加热负载（约 6 kW，起降联锁卸载）；清水 / 净水 / 灰水；独立排风与油烟过滤；垃圾压缩与防火垃圾桶",
+   cert:"25.851 灭火；25.853 阻燃；25.561 9g；25.869 EWIS；25.1309 系统安全",
+   ergo:"台面高 900 mm，操作通道 ≥ 800 mm；重物抽屉在膝高以下，烤箱门开启不挡通道",
+   maint:"每航后清空滴水盘与过滤器；抽屉锁扣与餐车制动逐项签核；烤箱加热元件按小时更换",
+   why:"厨房是整段客舱最大的单点电负荷（约 6 kW）和最大的热源，必须放在有独立排风、独立灭火、且靠近清水/灰水主管的位置；这也是它被安排在套间之后、盥洗之前的原因。",
+   risk:"起降未断电、餐车未制动、滴水盘溢水进入地板下 EWIS、垃圾桶防火盖被卡住",
+   cam:[11.0,2.6,4.4, 9.1,1.1,1.5], lab:[9.1,1.6,2.1],
+   items:[{n:"对流烤箱 × 2",dim:"标准 GA 尺寸",m:62,note:"约 2.4 kW / 台"},
+          {n:"咖啡机 / 热水",dim:"—",m:14,note:"独立断路器"},
+          {n:"冷藏 / 冷冻箱",dim:"—",m:58,note:"压缩机制冷"},
+          {n:"水槽 / 净水模块",dim:"—",m:16,note:"灰水返回"},
+          {n:"台面与柜体",dim:"2 800 × 600",m:96,note:"不锈钢内胆"},
+          {n:"餐车停靠锁扣",dim:"2 车位",m:12,note:"双重制动"},
+          {n:"抽屉锁 / 断电互锁",dim:"—",m:10,note:"起降卸载"},
+          {n:"排风 / 油烟过滤",dim:"—",m:14,note:"独立回路"},
+          {n:"灭火模块",dim:"—",m:8,note:"可达"}]},
+
+  {id:"cart", z:"G", n:"标准餐车与供餐动线", en:"Standard Meal Cart & Service Flow", lvl:"A",
+   dim:"300 × 820 × 1 030 mm（行业标准餐车轮廓）；单车载 2 层 × 14 份",
+   mat:"铝合金框架 + 不锈钢内胆 + 阻燃复合侧板",
+   finish:"四角防撞包边；脚轮带双向制动；门扣可在 9g 下保持闭合",
+   mount:"推入厨房停靠位后由地板锁 + 柜体锁双重固定；巡航中取出必须有人扶持",
+   sys:"冷链餐食由厨房冷藏箱补给；无源相变蓄冷盒维持 ≤ 5 ℃ 约 6 h",
+   cert:"25.561 9g 前向货物约束；25.787 / 25.789 储物；25.853 阻燃",
+   ergo:"通道 720 mm 减去餐车 300 mm 后仍留 420 mm 侧向余量；推车行进不穿越套间门区",
+   maint:"每次航后检查脚轮制动与门扣；轮轴缠头发/异物是卡滞首因",
+   why:"供餐动线决定厨房位置：从厨房到最远套间 4 800 mm，单向推行、不用掉头；同时餐车任何时候都不占用应急出口通道。",
+   risk:"未制动溜车、门扣假锁、热饮壶未固定在车架内",
+   cam:[10.6,2.2,3.6, 9.1,0.8,0.6], lab:[9.1,1.0,0.7],
+   items:[{n:"标准餐车 × 2",dim:"300 × 820 × 1 030",m:44,note:"22 kg / 台"},
+          {n:"制动 / 停靠锁扣",dim:"双重固定",m:6,note:"9g 校核"},
+          {n:"餐食 / 器皿载荷",dim:"2 车满载",m:30,note:"含蓄冷盒"}]},
+
+  {id:"lavatory", z:"L", n:"客用盥洗室", en:"Lavatory Monument & Vacuum Toilet", lvl:"B",
+   dim:"右舷 900 × 1 400 mm；净高 2 050 mm；门净宽 620 mm（外开 / 折叠）",
+   mat:"GFRP 整体防水底盘 + 铝蜂窝隔断；可丽耐一体盆；不锈钢真空马桶座",
+   finish:"防滑地板 R10；镜面带防雾加热；所有阴角做圆弧密封，无积水死角",
+   mount:"底盘与地板滑轨硬点固定，四周密封胶条；与侧壁之间留检修缝",
+   sys:"真空污水系统（差压 ≥ 0.2 bar，冲洗约 1.2 L/次）；清水增压 2.4 bar；独立负压排风；烟雾探测 + 垃圾桶自动灭火",
+   cert:"25.853(d) 垃圾桶自动灭火；25.851 灭火；25.831 通风；25.812 应急照明；25.561 9g",
+   ergo:"座厕前净空 ≥ 550 mm；两侧扶手承受 1.3 kN；婴儿护理板高 900 mm；门可外部应急开启",
+   maint:"每航后补水 / 排污、检查真空管路密封；地漏与灰水滤网每周清；烟雾探测器按季测试",
+   why:"机上盥洗室是一套「负压 + 真空 + 防火」设备，不是缩小版卫生间：冲洗水量、真空差压、灰水排放、垃圾桶自动灭火、烟雾探测互相牵制。",
+   risk:"真空管路漏气致冲洗无力、灰水地漏堵塞返味、垃圾桶防火盖被卡、烟雾探测器误报",
+   cam:[12.2,2.4,3.6, 10.5,1.1,1.6], lab:[10.5,1.6,2.1],
+   items:[{n:"真空马桶",dim:"1.2 L / 次",m:26,note:"差压 ≥ 0.2 bar"},
+          {n:"一体洗手盆 / 龙头",dim:"感应式",m:14,note:"可丽耐"},
+          {n:"镜柜 / 照明",dim:"防雾",m:12,note:"2700–5000 K"},
+          {n:"扶手 / 婴儿护理板",dim:"1.3 kN",m:8,note:"可折叠"},
+          {n:"防滑地板 / 底盘",dim:"R10",m:9,note:"整体防水"},
+          {n:"防火垃圾桶 / 灭火",dim:"自动",m:5,note:"25.853(d)"},
+          {n:"烟雾探测器",dim:"—",m:2,note:"独立回路"},
+          {n:"隔断 / 折叠门",dim:"900 × 1 400",m:52,note:"外部应急开启"}]},
+
+  {id:"shower", z:"L", n:"淋浴 SPA 间", en:"Onboard Shower Suite", lvl:"B",
+   dim:"左舷 1 500 × 1 600 mm；淋浴区 800 × 900 mm；单次限时 5 min / 6 L·min⁻¹",
+   mat:"整体 GFRP 防水盘 + 抗菌内衬；夹胶玻璃隔断；不锈钢恒温混水阀",
+   finish:"地面 R11 防滑、2° 找坡至双地漏；壁板无横向接缝；全部金属件 316L",
+   mount:"防水盘独立锚固并做二次围堰，与地板之间设漏水检测探针",
+   sys:"清水增压泵 → 5 L 热水器 → 恒温阀（防烫 42 ℃ 上限）→ 花洒；灰水经双地漏、过滤器、加热排水桅杆排出；独立排风防霉",
+   cert:"25.853 阻燃 / 防潮；25.831 通风；25.869 EWIS 防水隔离；25.1309 漏水探测",
+   ergo:"扶手高 900 mm、折叠座椅高 450 mm；湿区与更衣干区分隔；门可在外部解锁",
+   maint:"每次使用后强制 8 min 排风干燥；每周清双地漏与过滤器；每季度标定恒温阀与限时阀",
+   why:"机上淋浴的约束是水，不是空间：5 min × 6 L/min = 30 L/次，必须从 120 L 清水箱里预算，产生的 30 L 灰水要有独立排放路径，还要保证湿热不进空调回风。",
+   risk:"限时阀失效导致水箱抽空、地漏堵塞溢水到地板下、湿热诱发内饰霉变、漏水探针被水垢糊住",
+   cam:[12.2,2.4,-3.8, 10.5,1.1,-1.7], lab:[10.5,1.6,-2.1],
+   items:[{n:"防水底盘 / 双地漏",dim:"2° 找坡",m:22,note:"带漏水探针"},
+          {n:"恒温混水阀",dim:"42 ℃ 上限",m:6,note:"防烫"},
+          {n:"花洒 / 水路",dim:"6 L/min",m:8,note:"5 min 限时"},
+          {n:"抗菌防水内衬",dim:"无缝",m:34,note:"GFRP"},
+          {n:"夹胶玻璃隔断",dim:"—",m:26,note:"外部可解锁"},
+          {n:"独立排风 / 防霉",dim:"8 min 延时",m:7,note:"不入回风"},
+          {n:"限时控制阀",dim:"—",m:4,note:"机械冗余"},
+          {n:"扶手 / 折叠座椅",dim:"450 mm",m:9,note:"R11 防滑"}]},
+
+  {id:"aft", z:"A", n:"后区储物 / 应急设备柜", en:"Aft Stowage & Emergency Equipment", lvl:"B",
+   dim:"X 11 200–12 000；左右各一组 800 mm 柜体，通道末端净宽 720 mm",
+   mat:"铝蜂窝柜体 + 阻燃透明门板；设备支架金属件",
+   finish:"设备位丝印标识 + 光致发光指示；柜门单点快开，不用钥匙",
+   mount:"柜体锚地板滑轨，设备各自独立绑带约束（9g）",
+   sys:"应急照明独立 28 VDC 汇流条；广播 / 内话分机；行李与设备分区",
+   cert:"25.807/25.813 出口通道；25.812 应急照明与标识；25.1441 氧气；25.1411 灭火器可达；25.789",
+   ergo:"设备取用高度 600–1 500 mm；标识在断电与烟雾条件下可读（光致发光 ≥ 30 min）",
+   maint:"每航前清点封签；氧气瓶压力、灭火器压力表、急救箱效期按日历检查",
+   why:"应急设备的存放位置由「取用时间」倒推：任何一点到最近设备 ≤ 6 m，且柜门开启不侵占 720 mm 通道。豪华内饰不能把这些柜子藏进装饰板里。",
+   risk:"设备被行李挡住、封签破损未复核、光致发光条被地毯遮挡",
+   cam:[13.6,2.4,3.4, 11.6,1.1,0], lab:[11.6,1.7,0],
+   items:[{n:"应急设备柜",dim:"2 × 800",m:34,note:"快开透明门"},
+          {n:"救生衣 × 10",dim:"座下 + 柜内",m:12,note:"含儿童件"},
+          {n:"便携氧气瓶 × 2",dim:"—",m:10,note:"压力表受控"},
+          {n:"灭火器 × 2",dim:"水剂 / 卤代烷替代",m:9,note:"可达"},
+          {n:"急救箱 / 担架",dim:"—",m:14,note:"效期管理"},
+          {n:"机组休息 / 储物",dim:"—",m:46,note:"9g 约束"},
+          {n:"衣帽柜",dim:"—",m:22,note:"飞行锁止"}]},
+
+  {id:"systems", z:"A", n:"系统总线与分配", en:"Electrical, Water, Vacuum & Air Distribution", lvl:"B",
+   dim:"地板下主管廊高 260 mm；清水箱 120 L；真空污水箱 90 L；配电盘 600 × 400 mm",
+   mat:"115 VAC/400 Hz 主馈线 + 28 VDC 汇流条；PEX 清水管、不锈钢灰水管、真空管；保温套",
+   finish:"全部管线色标 + 每 1 200 mm 支架；穿框处防火封堵；湿区与电区物理隔断",
+   mount:"湿区管廊在通道偏左，电区在偏右，两者之间设连续防水挡边",
+   sys:"发电 → 115VAC/400Hz → TRU 28VDC / 逆变器 220V50Hz；清水箱 → 增压泵 2.4 bar → 厨房/吧台/盥洗/淋浴 → 灰水桅杆；真空污水箱；混合舱空气 HEPA 再循环",
+   cert:"25.1301/25.1309 系统安装与安全；25.869 EWIS；25.831 通风与增压；25.1353 电气；DO-160G",
+   ergo:"检修口盖 400 × 400 mm，单人可开；所有阀件带位号，与手册一一对应",
+   maint:"每 A 检做管路渗漏与线束磨损检查；水系统每航后排放残余；排水桅杆加热带冬季必检",
+   why:"把湿区和电区在地板下分开，是这段客舱最关键的一条「看不见的合理性」：上面是木皮与皮革，下面是必须能排、能查、能隔离的管网。",
+   risk:"冷凝水滴到线束、排水桅杆结冰堵塞、逆变器过热、真空差压不足",
+   cam:[9.0,1.6,5.2, 6.0,0.1,0], lab:[7.4,0.3,0],
+   items:[{n:"115 VAC 配电盘",dim:"600 × 400",m:18,note:"分区断路器"},
+          {n:"28 VDC / TRU",dim:"—",m:14,note:"应急汇流条"},
+          {n:"220 V/50 Hz 逆变器",dim:"客舱插座",m:22,note:"过载保护"},
+          {n:"清水箱 120 L（含水）",dim:"—",m:136,note:"16 kg 空箱 + 120 L"},
+          {n:"增压泵 / 5 L 热水器",dim:"2.4 bar",m:12,note:"双泵冗余"},
+          {n:"灰水 / 真空管路",dim:"—",m:24,note:"色标 + 加热"},
+          {n:"真空污水箱 90 L",dim:"空箱",m:20,note:"差压 ≥ 0.2 bar"},
+          {n:"HEPA 再循环 / 分配",dim:"—",m:28,note:"新鲜空气 ≥ 0.25 kg/min·人"},
+          {n:"照明控制 / DALI",dim:"—",m:8,note:"三套场景"},
+          {n:"IFE 网络交换机",dim:"千兆",m:6,note:"独立供电"}]}
+];
+
+var CERTS = [
+  ["14 CFR / CS 25.561", "应急着陆静载", "上 3g / 前 9g / 侧 3g / 下 6g / 后 1.5g", "所有 monument 底脚锚滑轨硬点，柜体与设备单独校核", "A"],
+  ["14 CFR / CS 25.562", "座椅动态冲击", "16g 前向脉冲、44 ft/s；地板变形下仍可撤离", "头等座椅 4 点锁销 + 肩带预紧；吧椅按等效座椅要求", "A"],
+  ["25.785 / TSO-C127a", "座椅与卧铺约束", "每个座位有经批准的约束系统，卧铺需限制乘员", "平躺床配肩带 + 腰带，睡眠姿势仍可约束", "A"],
+  ["25.853 + ABD0031", "材料阻燃 / 烟 / 热释放", "垂直 60 s 自熄、烟密度与热释放限值", "木皮、皮革、织物、地毯、亚克力全部按阻燃级选材", "B"],
+  ["25.853(d) / 25.851", "盥洗垃圾桶与灭火", "垃圾桶自动灭火，灭火器可达", "客用盥洗配自动灭火垃圾桶，厨房与后区各配灭火器", "A"],
+  ["25.815", "通道最小宽度", "低位 ≥ 381 mm、高位 ≥ 508 mm（依座位数）", "中央通道 720 mm（从滑轨盖板边缘量起），富余 ≥ 212 mm", "A"],
+  ["25.807 / 25.813", "应急出口与出口通道", "出口通道不得被占用，门区保持可达", "1 070 × 1 850 mm 门洞，玄关柜全贴侧壁，餐桌起降收起", "A"],
+  ["25.812(e)", "应急照明与地板标识", "断电后独立供电 ≥ 10 min，出口路径可辨", "光致发光地板条 + 独立 28 VDC 应急照明条", "A"],
+  ["25.831", "通风与座舱压力", "每人新鲜空气 ≥ 0.55 lb/min；座舱高度 ≤ 8 000 ft", "混合空气 HEPA 再循环，总送风约 0.5 kg/min·人；厨房/盥洗负压排风", "A"],
+  ["25.1441 / 25.1443", "氧气设备与供氧量", "释压后化学氧 ≥ 10–15 min，面罩可达", "PSU 每 1.2 m 一组，隔断只到 1 620 mm 不挡落下路径", "A"],
+  ["25.869 / 25.1353", "EWIS 电气线路", "线束隔离、防火、防潮、可检修", "地板下湿区/电区分隔，穿框防火封堵，每 1.2 m 检修口", "A"],
+  ["25.789 / 25.787", "行李与储物约束", "9g 前向，柜门飞行锁止", "衣柜、酒柜、餐车、应急柜均带双重锁止", "A"]
+];
+
+var WHY = [
+  ["动线：一条主线，两条支线", "主线 = 登机门 → 玄关 → 中央 720 mm 通道 → 套间。支线 = 吧台社交区、后区盥洗/淋浴。厨房到最远套间 4 800 mm，餐车单向推行不掉头；任何时候餐车、餐桌、行李都不侵占出口通道。"],
+  ["隐私：隔音但不封闭系统", "套间隔断做 1 620 mm 高 + 电致变色门，内侧织物软包 NRC ≥ 0.6；上方连续 730 mm 留给氧面罩、空调回流、广播与应急照明。全高隔断在这段客舱里会让天花系统失效。"],
+  ["重心：前后配重是有意识的", "厨房（≈ 6 kW 热源）、盥洗、淋浴、120 L 清水箱集中在 X 8.4–11.2，天然偏后；前段用吧台柜体、玄关迎宾柜与内衬配重，把模块重心压在 6.3–6.6 m 区间，避免改装后需要额外压舱物。"],
+  ["水电：峰值不叠加", "厨房 6 kW 仅在巡航阶段允许投入，起飞/降落由联锁卸载；淋浴 30 L/次从 120 L 清水箱预算，5 min 机械限时阀为冗余。基础客舱负载约 3.2 kW，厨房加热投入时的联锁峰值约 9.2 kW（此时淋浴热水器被禁止），配电分配上限 10 kW。"],
+  ["维修：好看的东西必须能拆", "每块内衬、每组 PSU、每个厨房模块都可单独拆换；地板下每 1 200 mm 一个 400 × 400 检修口；湿区与电区在管廊里物理隔开。装饰件一律不压住锁扣、阀门与探测器。"],
+  ["安全：豪华不覆盖应急", "光致发光地板条、出口标识、氧面罩、灭火器、救生衣全部按取用时间倒推位置；任何一点到最近应急设备 ≤ 6 m，柜门开启不侵占 720 mm 通道。"]
+];
+
+var SYS = [
+  ["① 电气：115 VAC/400 Hz → 三路", "<b>主汇流条</b> 115 VAC/400 Hz → <code>TRU</code> 28 VDC（应急照明、座椅、控制）与 <code>逆变器</code> 220 V/50 Hz（客舱插座、酒柜、咖啡机）。<br><b>负载</b>：单套间约 350 W × 4 = 1.4 kW；吧台 ≈ 0.9 kW；照明 ≈ 0.6 kW；泵/控制 ≈ 0.3 kW（基础合计 3.2 kW）；厨房 ≈ 6 kW（占空比约 35%，起降联锁卸载）；淋浴热水器 2 kW 短时投入。<br><b>错峰</b>：厨房加热与淋浴热水互锁不同时投入，联锁峰值约 9.2 kW ≤ 10 kW 分配上限；每分区独立断路器 + 漏电保护。"],
+  ["② 给排水：清水 → 使用点 → 灰水 / 真空", "<b>清水</b> 120 L 箱 → 双泵增压 2.4 bar → 厨房 / 吧台水槽 / 盥洗 / 淋浴（经 5 L 热水器与 42 ℃ 恒温阀）。<br><b>灰水</b> 厨房与洗手盆 → 过滤器 → 加热排水桅杆（防冰）排出机外；淋浴双地漏 2° 找坡 + 漏水探针。<br><b>污水</b> 真空差压 ≥ 0.2 bar，冲洗约 1.2 L/次 → 90 L 真空污水箱，巡航高度靠内外压差辅助，地面用真空泵。"],
+  ["③ 空调：混合 / 再循环 / 负压排风", "<b>气源</b> 发动机引气经空调组件 → 混合舱，与 HEPA 过滤后的再循环空气混合；每人新鲜空气 ≥ 0.25 kg/min（0.55 lb/min），总送风约 0.5 kg/min·人。<br><b>分配</b> 侧壁与天花支管 → 个人出风口（≤ 2.5 m/s）→ 套间门底 60 mm 通风缝 → 天花连续回流缝。<br><b>负压</b> 厨房与盥洗/淋浴独立排风，防止异味与湿热进入客舱回风；座舱高度约 2 400 m（8 000 ft）。"],
+  ["④ 照明与应急：三套场景 + 独立回路", "<b>功能</b> 3 000 K 中性白（登机/清洁）、<b>情景</b> 2 700 K 暖光（用餐/夜间）、<b>昼夜节律</b> 6 500 K 晨光（长航程唤醒），DALI 分区调光。<br><b>应急</b> 独立 28 VDC 汇流条，断电后照明与出口标识 ≥ 10 min；光致发光地板条不依赖电源；烟雾条件下标识仍可读。<br><b>设计约束</b> 灯带驱动散热、氧发生器效期、广播声场都必须留在可拆 PSU 内，不能被木皮封死。"]
+];
+
+var QUIZ = [
+  {q:"本模块中央通道设计净宽 720 mm，25.815 对通道的要求量级是？", o:["≥ 381 mm（低位）/ ≥ 508 mm（高位）","≥ 900 mm","≥ 1 200 mm","由餐车宽度决定，无下限"], a:0,
+   e:"25.815 按座椅数与测量高度给出约 15 in (381 mm) / 20 in (508 mm) 量级的最小值；本模块取 720 mm 是豪华构型 + 餐车通行 + 应急撤离的余量，不是规章下限。"},
+  {q:"套间隔断为什么只做到 1 620 mm，而不做全高封闭？", o:["为了省重量","为了上方保留氧面罩落下路径、空调回流、广播与应急照明","玻璃门做不了那么高","适航规定隔断最高 1 620 mm"], a:1,
+   e:"天花里容纳氧气、送风、照明、广播和回风。全高隔断会切断这些连续系统；规章并没有规定 1 620 mm，这是本模块在净高 2 350 mm 下的设计取值。"},
+  {q:"机上淋浴单次限时 5 min、流量 6 L/min，一次消耗清水约多少？", o:["约 3 L","约 12 L","约 30 L","约 60 L"], a:2,
+   e:"5 × 6 = 30 L。它必须从 120 L 清水箱预算，并产生约 30 L 灰水，经双地漏与加热排水桅杆排出；这就是机上淋浴的真实约束是水而不是空间。"},
+  {q:"头等座椅适航的关键是下列哪一项？", o:["皮革等级","能否在 16g 动态脉冲下把乘员约束住并把力传回地板梁","屏幕尺寸","平躺角度"], a:1,
+   e:"25.562 / TSO-C127a / SAE AS8049A 关注的是冲击载荷与约束；滑轨锁销、肩带预紧、与前方隔断的净距是一组联算量。"},
+  {q:"厨房约 6 kW 的最大电负荷通常在什么阶段被联锁卸载？", o:["巡航全程","起飞与降落","仅在地面","从不卸载"], a:1,
+   e:"起降阶段把非必需的加热负载卸载，保证关键汇流条余量；巡航时也通过分区断路器避免厨房加热与淋浴热水器同时投入造成峰值叠加。"},
+  {q:"盥洗室垃圾桶为什么要自动灭火装置？", o:["为了除味","25.853(d) 要求盥洗室垃圾桶具备自动灭火能力","为了减轻重量","为了减少清理次数"], a:1,
+   e:"25.853(d) 针对盥洗室垃圾桶的防火；同时该区域还有烟雾探测、负压排风与可外部应急开启的门。"},
+  {q:"把主厨房放在套间之后、盥洗之前，主要不是因为？", o:["靠近清水/灰水主管便于接管","便于独立排风与灭火隔离","让餐车单向推行不掉头","让所有乘客都能闻到咖啡香"], a:3,
+   e:"前三项都是真实的工程理由；气味外溢恰恰是要靠负压排风避免的，不会作为布置目标。"},
+  {q:"地板下滑轨的真正作用是什么？", o:["装饰收边","给地毯定位","把座椅/设备的 16g 冲击载荷传到机身框的承力路径","方便走线"], a:2,
+   e:"滑轨与地板梁共同构成承力路径；套间、吧椅、厨房柜体都必须坐落在滑轨或等效硬点上，装饰件不能压住锁扣。"}
+];
+
+var SRC = [
+  ["A · 公开规章与标准", "14 CFR / CS-25 Part 25（25.561、25.562、25.785、25.789、25.807、25.812、25.815、25.831、25.851、25.853、25.869、25.1309、25.1353、25.1441/25.1443）；TSO-C127a、SAE AS8049A、DO-160G、ABD0031 / BSS 7238 / 7239 为行业通行材料与设备验收口径。",
+   "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-25"],
+  ["A · 机型与设备公开参数", "宽体机客舱横截面内径约 5.6–5.9 m、客舱门约 1.07 × 1.85 m、舷窗约 0.28 × 0.40 m、标准餐车约 300 × 820 × 1 030 mm、A380 机上淋浴单次约 5 min —— 均取公开资料的整数近似，用于建立量级感。",
+   "https://www.airbus.com/aircraft/passenger-aircraft/a380.html"],
+  ["B · 航空内饰工程常见值", "蜂窝夹层板面密度、PSU 每 1.2 m 一组、真空马桶冲洗约 1.2 L、清水增压 2.4 bar、真空差压 ≥ 0.2 bar、每人新鲜空气 ≥ 0.55 lb/min、客舱净高约 2.35 m —— 属于行业常见区间，不同机型与改装方案会有差异。",
+   "https://www.faa.gov/aircraft/air_cert/design_approvals/cabin_safety"],
+  ["C · 本模块概念设计取值", "12 m 模块长度、4 间套间布局、720 mm 通道、1 620 mm 隔断、120 L 清水箱、各部位质量与功耗、重心 X≈6.5 m —— 为让「尺寸–系统–重心」自洽而设定的设计值，非任何具体机型内饰图。",
+   ""],
+  ["D · 动画与示意", "3D 中的材质纹理、灯光、爆炸位移、系统管线走向、相机飞行动画均为教学示意；不表达真实装配公差、线束走向、结构连接细节或适航符合性。",
+   ""],
+  ["口径声明", "本页为教育级参数化重构：能用于建立「豪华客舱为什么这样布置」的工程直觉，不能用于改装设计、制造、审定或维修放行。所有数值以对应机型最新版技术文件与规章原文为准。",
+   ""]
+];
+
+function partById(id){ for(var i=0;i<PARTS.length;i++){ if(PARTS[i].id===id) return PARTS[i]; } return PARTS[0]; }
+function partMass(p){ var s=0; for(var i=0;i<p.items.length;i++) s+=p.items[i].m; return s; }
+var TOTAL_MASS = (function(){ var s=0; for(var i=0;i<PARTS.length;i++) s+=partMass(PARTS[i]); return s; })();
+var CG_X = (function(){ var s=0,m=0; for(var i=0;i<PARTS.length;i++){ var z=zone(PARTS[i].z), w=partMass(PARTS[i]); s+=w*(z.x0+z.x1)/2; m+=w; } return s/m; })();
+
+/* ------------------------------------------------------------------ 2. 程序化 3D 场景 */
+var MAT = {}, PARTG = {}, ZG = {}, SYSG = null, SHELL_R = null, CEIL = null, SC = null;
+
+function noiseTex(kind){
+  var c=document.createElement("canvas"); c.width=c.height=256;
+  var x=c.getContext("2d"), i,j;
+  if(kind==="wood"){
+    x.fillStyle="#7d5332"; x.fillRect(0,0,256,256);
+    for(i=0;i<150;i++){ x.strokeStyle="rgba("+(40+i%40)+","+(22+i%18)+",10,"+(0.05+Math.random()*0.16)+")";
+      x.beginPath(); x.moveTo(0, i*1.7+Math.random()*4); x.bezierCurveTo(80,i*1.7-6,170,i*1.7+8,256,i*1.7); x.stroke(); }
+  }else if(kind==="leather"){
+    x.fillStyle="#6a4a3a"; x.fillRect(0,0,256,256);
+    for(i=0;i<5200;i++){ x.fillStyle="rgba(255,235,210,"+(Math.random()*0.05)+")"; x.fillRect(Math.random()*256,Math.random()*256,1.2,1.2); }
+  }else if(kind==="carpet"){
+    x.fillStyle="#252a31"; x.fillRect(0,0,256,256);
+    for(i=0;i<9000;i++){ x.fillStyle="rgba("+(150+Math.random()*60)+","+(140+Math.random()*50)+","+(120+Math.random()*50)+","+(0.06+Math.random()*0.12)+")"; x.fillRect(Math.random()*256,Math.random()*256,1.6,1.6); }
+  }else if(kind==="stone"){
+    x.fillStyle="#e8e2d5"; x.fillRect(0,0,256,256);
+    for(i=0;i<26;i++){ x.strokeStyle="rgba(120,120,130,"+(0.06+Math.random()*0.16)+")"; x.lineWidth=0.6+Math.random()*1.6;
+      x.beginPath(); x.moveTo(Math.random()*256,0); x.bezierCurveTo(80,80,180,160,Math.random()*256,256); x.stroke(); }
+  }else if(kind==="metal"){
+    x.fillStyle="#b9b3a5"; x.fillRect(0,0,256,256);
+    for(i=0;i<256;i++){ x.fillStyle="rgba(255,255,255,"+(Math.random()*0.09)+")"; x.fillRect(i,0,1,256); }
+  }else if(kind==="sky"){
+    var g=x.createLinearGradient(0,0,0,256); g.addColorStop(0,"#6aa7d8"); g.addColorStop(.55,"#a9d3e8"); g.addColorStop(1,"#e7e3d5");
+    x.fillStyle=g; x.fillRect(0,0,256,256);
+    for(i=0;i<16;i++){ x.fillStyle="rgba(255,255,255,"+(0.10+Math.random()*0.22)+")"; x.beginPath();
+      x.ellipse(Math.random()*256,150+Math.random()*100,20+Math.random()*55,4+Math.random()*9,0,0,6.283); x.fill(); }
+  }
+  var t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; return t;
+}
+function texMat(kind,opt){
+  opt=opt||{};
+  var m=new T.MeshStandardMaterial({ map:noiseTex(kind), color:opt.color||0xffffff,
+    roughness:opt.rough==null?0.72:opt.rough, metalness:opt.metal||0.05,
+    side:opt.side||T.FrontSide, transparent:!!opt.transparent, opacity:opt.opacity==null?1:opt.opacity });
+  if(opt.repeat) m.map.repeat.set(opt.repeat[0],opt.repeat[1]);
+  return m;
+}
+function solid(color,opt){
+  opt=opt||{};
+  return new T.MeshStandardMaterial({ color:color, roughness:opt.rough==null?0.6:opt.rough,
+    metalness:opt.metal||0.05, emissive:opt.emissive||0x000000, emissiveIntensity:opt.ei||0,
+    transparent:!!opt.transparent, opacity:opt.opacity==null?1:opt.opacity, side:opt.side||T.FrontSide,
+    wireframe:false });
+}
+function initMaterials(){
+  MAT.wood   = texMat("wood",{repeat:[2,1],rough:.55});
+  MAT.woodDk = texMat("wood",{color:0x9c7b5c,repeat:[2,1],rough:.6});
+  MAT.leather= texMat("leather",{repeat:[2,2],rough:.82});
+  MAT.carpet = texMat("carpet",{repeat:[8,4],rough:.98});
+  MAT.stone  = texMat("stone",{repeat:[1,1],rough:.35});
+  MAT.metal  = texMat("metal",{rough:.35,metal:.75});
+  MAT.sky    = new T.MeshBasicMaterial({map:noiseTex("sky"),side:T.DoubleSide});
+  MAT.gold   = solid(0xd9b26f,{rough:.28,metal:.85});
+  MAT.goldDk = solid(0x8a6d43,{rough:.4,metal:.7});
+  MAT.dark   = solid(0x171d26,{rough:.7});
+  MAT.shell  = solid(0x243040,{rough:.88,side:T.DoubleSide});
+  MAT.shell2 = solid(0x1b2531,{rough:.9});
+  MAT.white  = solid(0xe9e2d4,{rough:.75});
+  MAT.fabric = solid(0x44566b,{rough:.95});
+  MAT.steel  = solid(0xb8c0c8,{rough:.3,metal:.8});
+  MAT.glass  = solid(0x8fc7e8,{rough:.12,metal:.1,transparent:true,opacity:.28,side:T.DoubleSide});
+  MAT.glassD = solid(0x2d4c63,{rough:.2,transparent:true,opacity:.55,side:T.DoubleSide});
+  MAT.screen = solid(0x0c1c2c,{rough:.2,emissive:0x123b5c,ei:.75});
+  MAT.lamp   = solid(0xffe3ad,{rough:.4,emissive:0xffca78,ei:1.1});
+  MAT.lampC  = solid(0xdff3ff,{rough:.4,emissive:0x8fd0ff,ei:.7});
+  MAT.red    = solid(0xc0443a,{rough:.5});
+  MAT.green  = solid(0x3f7a5c,{rough:.6});
+  MAT.blue   = solid(0x3a5f8a,{rough:.6});
+  MAT.path   = solid(0x9ad8b0,{rough:.5,emissive:0x5ddb8c,ei:.85});
+  MAT.pipes  = { water:solid(0x4a90e2,{emissive:0x1b4b8a,ei:.5}), gray:solid(0x8b98a6,{emissive:0x39434d,ei:.4}),
+                 vac:solid(0x9b7ad6,{emissive:0x4b2f80,ei:.5}), elec:solid(0xe0664f,{emissive:0x7a2a1c,ei:.5}),
+                 air:solid(0x5fcfc0,{emissive:0x1f6b61,ei:.5}) };
+}
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function box(g,w,h,d,m,x,y,z,rot){
+  var o=new T.Mesh(new T.BoxGeometry(w,h,d),m); o.position.set(x,y,z);
+  if(rot){ o.rotation.set(rot[0]||0,rot[1]||0,rot[2]||0); }
+  o.castShadow=true; o.receiveShadow=true; g.add(o); return o;
+}
+function cyl(g,r1,r2,h,m,x,y,z,rot,seg){
+  var o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,seg||16),m); o.position.set(x,y,z);
+  if(rot) o.rotation.set(rot[0]||0,rot[1]||0,rot[2]||0);
+  o.castShadow=true; g.add(o); return o;
+}
+function plane(g,w,h,m,x,y,z,rot){
+  var o=new T.Mesh(new T.PlaneGeometry(w,h),m); o.position.set(x,y,z);
+  if(rot) o.rotation.set(rot[0]||0,rot[1]||0,rot[2]||0);
+  g.add(o); return o;
+}
+function torus(g,r,t,m,x,y,z,rot){
+  var o=new T.Mesh(new T.TorusGeometry(r,t,8,24),m); o.position.set(x,y,z);
+  if(rot) o.rotation.set(rot[0]||0,rot[1]||0,rot[2]||0);
+  g.add(o); return o;
+}
+function pipe(g,pts,mat,r){
+  var v=[]; for(var i=0;i<pts.length;i++) v.push(new T.Vector3(pts[i][0],pts[i][1],pts[i][2]));
+  var c=new T.CatmullRomCurve3(v), o=new T.Mesh(new T.TubeGeometry(c,Math.max(16,v.length*10),r||0.022,7,false),mat);
+  g.add(o); return o;
+}
+function partGroup(p){
+  var g=new T.Group(); g.userData.pid=p.id; g.userData.z=p.z;
+  ZG[p.z].add(g); PARTG[p.id]=g; return g;
+}
+function lampStrip(g,w,d,x,y,z,m){ box(g,w,0.012,d,m||MAT.lamp,x,y,z); }
+
+/* ---- 机身壳体 / 舷窗 / 天花（S 区） ---- */
+function buildShell(scene){
+  var g=partGroup(partById("shell"));
+  SHELL_R=new T.Group(); g.add(SHELL_R);
+  var zL=-2.70,zR=2.70;
+  /* 侧壁下半：连续；上半按 1.2 m 开 10 个真实窗洞 */
+  box(g,12,1.05,0.05,MAT.shell2,6,0.525,zL);
+  box(SHELL_R,12,1.05,0.05,MAT.shell2,6,0.525,zR);
+  box(g,12,0.06,0.10,MAT.woodDk,6,1.06,zL+0.06);
+  box(SHELL_R,12,0.06,0.10,MAT.woodDk,6,1.06,zR-0.06);
+  box(g,12,0.02,0.06,MAT.lamp,6,0.16,zL+0.07);
+  box(SHELL_R,12,0.02,0.06,MAT.lamp,6,0.16,zR-0.07);
+  for(var i=0;i<10;i++){
+    var x0=i*1.2+0.02, x1=(i+1)*1.2-0.02, cx=(x0+x1)/2, seg=x1-x0, w=0.28;
+    [zL,zR].forEach(function(zz,idx){
+      var host=(idx===1)?SHELL_R:g;   // 右舷上半单独成组，剖切时整体隐藏
+      var b=function(w,h,d,m,x,y){ return box(host,w,h,d,m,x,y,zz); };
+      b(seg,0.20,0.05,MAT.shell2,cx,1.15);
+      b(seg,0.70,0.05,MAT.shell2,cx,2.00);
+      b((seg-w)/2,0.40,0.05,MAT.shell2,x0+(seg-w)/4,1.45);
+      b((seg-w)/2,0.40,0.05,MAT.shell2,x1-(seg-w)/4,1.45);
+      /* 窗框（上下左右四条）+ 窗台 */
+      b(w+0.05,0.025,0.07,MAT.gold,cx,1.25,zz); b(w+0.05,0.025,0.07,MAT.gold,cx,1.65,zz);
+      b(0.025,0.42,0.07,MAT.gold,cx-w/2,1.45,zz); b(0.025,0.42,0.07,MAT.gold,cx+w/2,1.45,zz);
+      b(0.36,0.03,0.14,MAT.woodDk,cx,1.22,zz+(zz<0?0.06:-0.06));
+      /* 外景 + 遮阳板（断电默认透光的玻璃） */
+      plane(host,0.30,0.42,MAT.sky,cx,1.45,zz+(zz<0?-0.05:0.05),[0,0,0]);
+      box(host,0.27,0.39,0.006,MAT.glass,cx,1.45,zz+(zz<0?0.02:-0.02));
+    });
+  }
+  /* 前后隔板（前隔板留 1 070 × 1 850 门洞） */
+  box(g,0.06,2.35,1.95,MAT.shell2,0,1.175,-1.73);
+  box(g,0.06,2.35,1.95,MAT.shell2,0,1.175,1.73);
+  box(g,0.06,0.50,1.07,MAT.shell2,0,2.10,0);
+  box(g,0.08,1.85,0.08,MAT.gold,0.05,0.925,-0.535);
+  box(g,0.08,1.85,0.08,MAT.gold,0.05,0.925,0.535);
+  box(g,0.08,0.08,1.07,MAT.gold,0.05,1.85,0);
+  box(SHELL_R,0.06,2.35,5.40,MAT.shell2,12,1.175,0);
+  box(SHELL_R,0.05,2.10,1.40,MAT.woodDk,11.97,1.05,0);
+  return g;
+}
+function buildFloor(scene){
+  var g=partGroup(partById("floor"));
+  box(g,12,0.24,5.40,MAT.dark,6,-0.14,0);            // 地板下管廊
+  box(g,12,0.025,5.40,MAT.carpet,6,0.012,0);
+  var zs=[-2.35,-1.45,-0.45,0.45,1.45,2.35];
+  for(var i=0;i<zs.length;i++){
+    box(g,12,0.03,0.07,MAT.metal,6,0.03,zs[i]);
+    for(var k=0;k<12;k++) box(g,0.018,0.006,0.07,MAT.goldDk,0.5+k*1.0,0.048,zs[i]);
+  }
+  /* 通道两侧光致发光应急标识（25.812(e)） */
+  box(g,12,0.006,0.035,MAT.path,6,0.032,-0.40);
+  box(g,12,0.006,0.035,MAT.path,6,0.032,0.40);
+  /* 地板检修口盖 */
+  for(var j=0;j<10;j++) box(g,0.40,0.004,0.40,MAT.metal,0.6+j*1.2,0.028,0);
+  return g;
+}
+function buildCeiling(scene){
+  var g=partGroup(partById("ceiling")); CEIL=new T.Group(); g.add(CEIL);
+  box(CEIL,12,0.05,3.60,MAT.white,6,2.32,0);
+  box(CEIL,12,0.05,0.55,MAT.white,6,2.20,-2.05,[0,0,0.18]);
+  box(CEIL,12,0.05,0.55,MAT.white,6,2.20,2.05,[0,0,-0.18]);
+  box(CEIL,12,0.02,0.06,MAT.lamp,6,2.17,-2.30);
+  box(CEIL,12,0.02,0.06,MAT.lamp,6,2.17,2.30);
+  for(var i=0;i<10;i++){
+    var x=0.6+i*1.2;
+    box(CEIL,0.82,0.07,0.30,MAT.white,x,2.27,0);       // PSU 主体
+    box(CEIL,0.24,0.012,0.22,MAT.goldDk,x-0.22,2.225,0); // 氧面罩舱盖
+    box(CEIL,0.16,0.012,0.16,MAT.dark,x+0.18,2.225,0);   // 出风口
+    box(CEIL,0.07,0.012,0.07,MAT.lampC,x+0.18,2.218,0);
+    box(CEIL,0.10,0.012,0.05,MAT.lamp,x+0.33,2.218,-0.06);
+    box(CEIL,0.10,0.012,0.05,MAT.lamp,x+0.33,2.218,0.06);
+  }
+  return g;
+}
+
+/* ---- E 登机玄关 ---- */
+function buildEntry(){
+  var g=partGroup(partById("entry"));
+  box(g,1.30,0.90,0.38,MAT.wood,0.72,0.45,-2.35);
+  box(g,1.36,0.035,0.44,MAT.stone,0.72,0.92,-2.35);
+  box(g,0.42,0.30,0.012,MAT.screen,0.72,0.63,-2.16);
+  for(var k=0;k<3;k++) box(g,0.012,0.86,0.012,MAT.gold,0.30+k*0.42,0.45,-2.15);
+  box(g,1.20,1.80,0.45,MAT.woodDk,0.70,0.90,2.32);
+  box(g,0.012,1.72,0.012,MAT.gold,0.70,0.90,2.09);
+  box(g,0.05,0.02,0.14,MAT.gold,0.48,1.05,2.06);
+  box(g,0.05,0.02,0.14,MAT.gold,0.92,1.05,2.06);
+  for(var s=0;s<2;s++){
+    var z=-0.95+s*1.9;
+    box(g,0.34,0.08,0.34,MAT.leather,0.85,0.46,z);
+    box(g,0.08,0.55,0.34,MAT.leather,0.68,0.74,z,[0,0,-0.14]);
+    cyl(g,0.035,0.045,0.42,MAT.metal,0.85,0.23,z);
+    cyl(g,0.16,0.16,0.02,MAT.gold,0.85,0.02,z);
+  }
+  box(g,0.035,1.55,1.05,MAT.glassD,1.40,0.78,-1.75);
+  box(g,0.05,0.05,1.10,MAT.gold,1.40,1.56,-1.75);
+  lampStrip(g,0.90,0.05,0.70,1.93,-2.10);
+  return g;
+}
+
+/* ---- B 社交吧台 / 吧椅 / 卡座 ---- */
+function buildBar(){
+  var g=partGroup(partById("bar"));
+  /* 7 段折线拼出弧形吧台（逐段可拆，对应真实柜体模块） */
+  var n=7, cx=2.50, cz=-1.85, R=1.15;
+  for(var i=0;i<n;i++){
+    var a=-0.52+i*0.173, x=cx+Math.cos(a)*R*0.62, z=cz+Math.sin(a)*R;
+    box(g,0.36,0.98,0.60,MAT.wood,x,0.49,z,[0,-a*0.9,0]);
+    box(g,0.38,0.035,0.64,MAT.stone,x,1.00,z,[0,-a*0.9,0]);
+    box(g,0.30,0.02,0.02,MAT.gold,x,0.86,z-0.30,[0,-a*0.9,0]);
+    box(g,0.34,0.05,0.05,MAT.gold,x,0.06,z,[0,-a*0.9,0]);
+  }
+  box(g,2.20,0.06,0.10,MAT.goldDk,2.50,0.28,-1.10);        // 脚踏
+  /* 背墙酒柜：3 层背光 + 酒瓶 + 杯具 */
+  box(g,2.20,1.34,0.30,MAT.woodDk,2.50,1.72,-2.52);
+  for(var s=0;s<3;s++){
+    box(g,2.06,0.025,0.26,MAT.gold,2.50,1.30+s*0.40,-2.34);
+    box(g,2.00,0.012,0.02,MAT.lamp,2.50,1.31+s*0.40,-2.22);
+    for(var b=0;b<6;b++){
+      cyl(g,0.028,0.038,0.20+s*0.02,b%2?MAT.green:MAT.blue,1.65+b*0.34,1.41+s*0.40,-2.34,[0,0,0],10);
+      cyl(g,0.012,0.012,0.05,MAT.gold,1.65+b*0.34,1.53+s*0.40,-2.34,[0,0,0],8);
+    }
+  }
+  box(g,0.62,0.82,0.50,MAT.glassD,1.90,0.42,-2.34);       // 双温酒柜
+  box(g,0.62,0.82,0.02,MAT.glass,1.90,0.42,-2.07);
+  box(g,0.36,0.44,0.40,MAT.steel,3.05,0.24,-2.34);        // 制冰机
+  box(g,0.50,0.22,0.44,MAT.steel,2.55,0.80,-2.30);        // 水槽
+  cyl(g,0.014,0.014,0.22,MAT.metal,2.55,0.98,-2.42);
+  cyl(g,0.014,0.014,0.12,MAT.metal,2.55,1.08,-2.36,[Math.PI/2,0,0]);
+  for(var d=0;d<2;d++){
+    box(g,0.52,0.26,0.48,MAT.woodDk,2.20+d*0.56,0.24,-1.42);
+    box(g,0.10,0.02,0.02,MAT.gold,2.20+d*0.56,0.24,-1.17);
+  }
+  lampStrip(g,2.10,0.04,2.50,1.04,-2.18);
+  return g;
+}
+function buildStools(){
+  var g=partGroup(partById("stool"));
+  for(var i=0;i<3;i++){
+    var x=1.90+i*0.66, z=-0.85;
+    cyl(g,0.22,0.22,0.02,MAT.gold,x,0.03,z);
+    cyl(g,0.035,0.045,0.72,MAT.metal,x,0.40,z);
+    cyl(g,0.21,0.21,0.09,MAT.leather,x,0.78,z);
+    box(g,0.40,0.52,0.06,MAT.leather,x,1.02,z+0.17,[0.16,0,0]);
+    torus(g,0.16,0.014,MAT.gold,x,0.30,z,[Math.PI/2,0,0]);
+    box(g,0.02,0.30,0.02,MAT.goldDk,x+0.22,0.62,z);
+    box(g,0.02,0.30,0.02,MAT.goldDk,x-0.22,0.62,z);
+  }
+  return g;
+}
+function buildLounge(){
+  var g=partGroup(partById("lounge"));
+  box(g,1.60,0.44,0.56,MAT.fabric,2.55,0.30,2.30);
+  box(g,1.60,0.60,0.10,MAT.fabric,2.55,0.78,2.58,[0,0,0]);
+  box(g,0.10,0.44,0.56,MAT.woodDk,1.75,0.30,2.30);
+  box(g,0.10,0.44,0.56,MAT.woodDk,3.35,0.30,2.30);
+  cyl(g,0.06,0.08,0.70,MAT.metal,2.55,0.36,1.62);
+  cyl(g,0.26,0.26,0.02,MAT.gold,2.55,0.02,1.62);
+  box(g,0.90,0.035,0.62,MAT.wood,2.55,0.73,1.62);
+  box(g,0.60,0.006,0.42,MAT.leather,2.55,0.752,1.62);
+  box(g,0.75,0.44,0.03,MAT.screen,2.55,1.45,2.62);
+  box(g,0.80,0.05,0.05,MAT.lamp,2.55,1.72,2.55);
+  box(g,0.60,0.30,0.28,MAT.woodDk,3.20,1.55,2.52);
+  return g;
+}
+
+/* ---- F 四间全封闭头等套间 ---- */
+var SUITES=[{x0:3.60,x1:5.90,s:-1,n:"A"},{x0:3.60,x1:5.90,s:1,n:"B"},
+            {x0:6.10,x1:8.40,s:-1,n:"C"},{x0:6.10,x1:8.40,s:1,n:"D"}];
+function buildSuites(){
+  var g=partGroup(partById("suite"));
+  SUITES.forEach(function(su){
+    var xc=(su.x0+su.x1)/2, z=su.s, zInner=z*0.36, zOuter=z*2.68;
+    /* 沿通道的隔断：留 620 mm 门洞（门洞在靠前一侧） */
+    var d0=su.x0+0.10, d1=d0+0.62;
+    box(g,d1-su.x0,1.62,0.05,MAT.wood,(su.x0+d1)/2,0.81,zInner);
+    box(g,su.x1-d1,1.62,0.05,MAT.wood,(d1+su.x1)/2,0.81,zInner);
+    box(g,0.62,0.30,0.05,MAT.wood,(d0+d1)/2,1.47,zInner);
+    box(g,0.60,1.32,0.018,MAT.glassD,(d0+d1)/2,0.66,zInner-z*0.03);
+    box(g,0.62,0.035,0.08,MAT.gold,(d0+d1)/2,1.63,zInner);
+    box(g,0.62,0.02,0.07,MAT.gold,(d0+d1)/2,0.02,zInner);
+    /* 横向隔断 + 顶部回流格栅（730 mm 上方连续） */
+    box(g,0.05,1.62,2.32,MAT.woodDk,su.x1,0.81,z*1.52);
+    box(g,0.05,0.06,2.32,MAT.gold,su.x1,1.65,z*1.52);
+    box(g,2.20,0.03,0.05,MAT.goldDk,xc,1.90,zInner);
+    /* 织物软包内表面 */
+    box(g,2.20,1.10,0.01,MAT.fabric,xc,0.72,zInner-z*0.035);
+    /* 门底 60 mm 通风缝标识 */
+    box(g,0.60,0.055,0.055,MAT.dark,(d0+d1)/2,0.045,zInner-z*0.05);
+  });
+  return g;
+}
+function buildSeats(){
+  var g=partGroup(partById("seat"));
+  SUITES.forEach(function(su){
+    var z=su.s, xc=(su.x0+su.x1)/2;
+    var zz=z*1.72;
+    box(g,0.90,0.10,0.86,MAT.dark,xc,0.42,zz);            // 骨架底座
+    box(g,0.86,0.10,0.82,MAT.leather,xc,0.52,zz);          // 坐垫
+    box(g,0.10,0.92,0.82,MAT.leather,xc-0.86,0.95,zz,[0,0,0.18]); // 靠背
+    box(g,0.42,0.12,0.50,MAT.leather,xc-0.72,1.34,zz);      // 头枕
+    box(g,0.72,0.08,0.10,MAT.woodDk,xc-0.10,0.72,zz-0.44);
+    box(g,0.72,0.08,0.10,MAT.woodDk,xc-0.10,0.72,zz+0.44);
+    box(g,0.56,0.07,0.70,MAT.leather,xc+0.74,0.46,zz);      // 腿托
+    /* 平躺床演示（2 050 × 760，半透明，避免与坐姿重叠混乱） */
+    box(g,2.05,0.035,0.76,MAT.leather,xc-0.10,0.58,zz);
+    box(g,1.90,0.012,0.70,MAT.white,xc-0.10,0.602,zz);
+    /* 肩带 + 腰带 */
+    box(g,0.03,0.62,0.03,MAT.goldDk,xc-0.60,1.02,zz-z*0.22,[0,0,0.18]);
+    box(g,0.03,0.62,0.03,MAT.goldDk,xc-0.60,1.02,zz+z*0.22,[0,0,0.18]);
+    box(g,0.70,0.03,0.03,MAT.goldDk,xc,0.58,zz);
+    cyl(g,0.05,0.05,0.06,MAT.metal,xc-0.30,0.36,zz-z*0.44,[Math.PI/2,0,0]);
+    for(var k=0;k<4;k++) cyl(g,0.035,0.035,0.02,MAT.goldDk,su.x0+0.25+k*0.55,0.045,z*1.30);
+  });
+  return g;
+}
+function buildAmenities(){
+  var g=partGroup(partById("amenity"));
+  SUITES.forEach(function(su){
+    var z=su.s, xc=(su.x0+su.x1)/2;
+    box(g,0.75,0.44,0.03,MAT.screen,su.x0+0.08,1.25,z*1.70);   // 32" IFE
+    box(g,0.80,0.03,0.06,MAT.gold,su.x0+0.08,1.02,z*1.70);
+    box(g,0.34,0.46,0.40,MAT.woodDk,su.x1-0.28,0.68,z*2.32);    // 迷你吧
+    box(g,0.34,0.02,0.40,MAT.stone,su.x1-0.28,0.92,z*2.32);
+    box(g,0.40,1.35,0.50,MAT.wood,su.x0+0.28,0.70,z*2.36);      // 衣柜
+    box(g,0.012,1.28,0.012,MAT.gold,su.x0+0.28,0.70,z*2.10);
+    box(g,0.60,0.03,0.34,MAT.woodDk,xc+0.35,0.80,z*2.50);       // 侧台
+    box(g,0.14,0.02,0.10,MAT.screen,xc+0.35,0.825,z*2.50);        // 无线充电区
+    box(g,0.16,0.24,0.03,MAT.screen,su.x0+0.20,1.02,z*0.46);     // 温控 / 灯光面板
+    box(g,0.22,0.03,0.03,MAT.lamp,su.x1-0.30,1.55,z*2.50);        // 阅读灯
+    box(g,0.10,0.03,0.16,MAT.dark,xc+0.60,0.81,z*1.30);            // IFE 手柄
+  });
+  return g;
+}
+
+/* ---- G 主厨房 / 餐车 ---- */
+function buildGalley(){
+  var g=partGroup(partById("galley"));
+  box(g,2.60,0.88,0.62,MAT.woodDk,9.10,0.44,2.32);
+  box(g,2.66,0.035,0.66,MAT.steel,9.10,0.90,2.32);
+  box(g,1.90,0.62,0.36,MAT.woodDk,9.05,1.62,2.48);
+  for(var i=0;i<5;i++){
+    box(g,0.012,0.78,0.012,MAT.gold,8.05+i*0.52,0.44,2.00);
+    box(g,0.10,0.02,0.02,MAT.gold,8.05+i*0.52,0.66,1.98);
+  }
+  for(var k=0;k<2;k++){
+    box(g,0.46,0.36,0.42,MAT.dark,8.45+k*0.60,1.36,2.26);      // 烤箱
+    box(g,0.40,0.30,0.01,MAT.glassD,8.45+k*0.60,1.36,2.04);
+    box(g,0.10,0.02,0.02,MAT.metal,8.45+k*0.60,1.20,2.02);
+  }
+  box(g,0.28,0.34,0.30,MAT.steel,9.72,1.20,2.26);                // 咖啡机
+  box(g,0.46,0.04,0.34,MAT.dark,9.72,1.03,2.26);
+  box(g,0.52,0.16,0.36,MAT.steel,9.10,0.94,2.20);                // 水槽
+  cyl(g,0.012,0.012,0.22,MAT.metal,9.10,1.08,2.42);
+  cyl(g,0.012,0.012,0.10,MAT.metal,9.10,1.18,2.36,[Math.PI/2,0,0]);
+  box(g,0.56,0.80,0.02,MAT.glass,10.20,0.44,2.00);               // 冷藏箱玻璃门
+  box(g,0.56,0.02,0.02,MAT.gold,10.20,0.84,1.98);
+  box(g,0.55,0.04,0.50,MAT.dark,9.10,1.94,2.32);                  // 排风罩
+  cyl(g,0.07,0.07,0.26,MAT.red,10.52,0.30,2.02);                  // 灭火器
+  box(g,0.02,0.02,0.30,MAT.lampC,9.10,2.10,2.32);
+  return g;
+}
+function buildCarts(){
+  var g=partGroup(partById("cart"));
+  for(var i=0;i<2;i++){
+    var x=8.65+i*0.62;
+    box(g,0.30,1.00,0.80,MAT.steel,x,0.55,1.10);
+    box(g,0.30,0.03,0.82,MAT.metal,x,1.06,1.10);
+    for(var s=0;s<3;s++) box(g,0.012,0.28,0.012,MAT.goldDk,x-0.152,0.34+s*0.31,0.72+s*0.02);
+    for(var w=0;w<4;w++) cyl(g,0.045,0.045,0.03,MAT.dark,x+(w%2?0.12:-0.12),0.05,1.10+(w<2?0.30:-0.30),[0,0,Math.PI/2],10);
+    box(g,0.04,0.06,0.06,MAT.red,x-0.16,0.86,1.10);
+  }
+  return g;
+}
+
+/* ---- L 盥洗室 / 淋浴 SPA ---- */
+function buildLavatory(){
+  var g=partGroup(partById("lavatory"));
+  box(g,0.05,2.05,1.40,MAT.woodDk,9.82,1.025,1.95);
+  box(g,1.40,2.05,0.05,MAT.woodDk,10.50,1.025,2.64);
+  box(g,0.62,1.90,0.04,MAT.glassD,10.20,0.98,1.24);               // 外开折叠门
+  box(g,0.05,0.05,0.16,MAT.gold,10.48,1.02,1.21);
+  box(g,0.42,0.40,0.44,MAT.white,10.85,0.60,2.34);                 // 真空马桶
+  cyl(g,0.20,0.22,0.10,MAT.white,10.85,0.84,2.34);
+  box(g,0.60,0.12,0.42,MAT.stone,10.35,0.92,2.32);                 // 一体盆
+  box(g,0.56,0.02,0.36,MAT.dark,10.35,0.985,2.32);
+  cyl(g,0.012,0.012,0.18,MAT.metal,10.35,1.06,2.48);
+  box(g,0.56,0.68,0.02,MAT.metal,10.35,1.50,2.62);                 // 镜柜
+  box(g,0.50,0.02,0.03,MAT.lamp,10.35,1.86,2.58);
+  for(var a=0;a<2;a++) cyl(g,0.018,0.018,0.56,MAT.metal,10.02+a*0.80,1.02,2.56,[Math.PI/2,0,0]);
+  box(g,0.52,0.03,0.32,MAT.white,10.35,1.20,1.34,[0,0,0]);         // 婴儿护理板
+  cyl(g,0.11,0.13,0.34,MAT.steel,9.98,0.20,1.46);                   // 防火垃圾桶
+  cyl(g,0.06,0.06,0.04,MAT.lampC,10.50,2.02,1.95);                  // 烟雾探测器
+  box(g,1.30,0.02,1.20,MAT.steel,10.50,0.03,1.95);
+  return g;
+}
+function buildShower(){
+  var g=partGroup(partById("shower"));
+  box(g,1.50,0.05,1.50,MAT.steel,10.50,0.04,-1.90);                 // 防水底盘
+  box(g,1.50,0.02,0.02,MAT.dark,10.50,0.08,-1.16);                  // 二次围堰
+  box(g,1.50,2.00,0.03,MAT.glass,10.50,1.02,-1.16);                 // 玻璃隔断
+  box(g,0.03,2.00,1.50,MAT.glass,9.78,1.02,-1.90);
+  box(g,1.44,1.94,0.02,MAT.white,10.50,1.00,-2.62);
+  box(g,0.80,0.02,0.90,MAT.steel,10.50,0.075,-2.05);                // 淋浴区找坡
+  cyl(g,0.05,0.05,0.02,MAT.dark,10.25,0.09,-1.72);                   // 双地漏
+  cyl(g,0.05,0.05,0.02,MAT.dark,10.75,0.09,-1.72);
+  cyl(g,0.012,0.012,1.10,MAT.metal,10.50,1.30,-2.52);                // 花洒立管
+  cyl(g,0.012,0.012,0.28,MAT.metal,10.50,1.84,-2.40,[Math.PI/2,0,0]);
+  cyl(g,0.09,0.09,0.02,MAT.metal,10.50,1.84,-2.26,[Math.PI/2,0,0],16);
+  box(g,0.14,0.20,0.08,MAT.steel,10.50,1.30,-2.48);                  // 恒温混水阀
+  box(g,0.06,0.06,0.06,MAT.red,10.50,1.38,-2.44);
+  for(var a=0;a<2;a++) cyl(g,0.018,0.018,0.62,MAT.metal,9.86+a*1.24,0.95,-2.42,[Math.PI/2,0,0]);
+  box(g,0.36,0.05,0.34,MAT.white,10.20,0.46,-1.28);                  // 折叠座椅
+  box(g,0.16,0.16,0.02,MAT.dark,11.14,1.90,-1.90);                   // 独立排风口
+  return g;
+}
+
+/* ---- A 后区 / 应急设备 ---- */
+function buildAft(){
+  var g=partGroup(partById("aft"));
+  [-1,1].forEach(function(s){
+    var z=s*2.28;
+    box(g,0.70,1.50,0.52,MAT.woodDk,11.62,0.75,z);
+    box(g,0.68,1.42,0.015,MAT.glass,11.62,0.75,z-s*0.27);
+    box(g,0.68,0.02,0.54,MAT.gold,11.62,1.51,z);
+    box(g,0.24,0.16,0.16,MAT.red,11.50,1.18,z);
+    box(g,0.20,0.12,0.14,MAT.green,11.74,1.18,z);
+    box(g,0.16,0.14,0.14,MAT.blue,11.62,0.92,z);
+    box(g,0.05,0.05,0.10,MAT.gold,11.62,0.75,z-s*0.30);
+  });
+  box(g,0.80,0.44,0.56,MAT.fabric,11.60,0.30,0.95);                  // 机组休息座
+  box(g,0.10,0.52,0.56,MAT.fabric,11.98,0.56,0.95);
+  box(g,0.90,0.06,0.10,MAT.white,11.60,1.80,-0.85);                   // 担架位
+  box(g,0.70,1.20,0.42,MAT.wood,11.62,0.60,-0.95);                    // 衣帽柜
+  box(g,0.02,0.02,0.34,MAT.path,11.98,0.04,-0.36);
+  box(g,0.02,0.02,0.34,MAT.path,11.98,0.04,0.36);
+  return g;
+}
+function buildSystems(){
+  var g=partGroup(partById("systems")); SYSG=new T.Group(); g.add(SYSG);
+  /* 地板下五条主管：湿区在左、电区在右，中间由防水挡边隔开 */
+  pipe(SYSG,[[0,-0.13,-0.80],[6,-0.13,-0.80],[12,-0.13,-0.80]],MAT.pipes.water,.026);
+  pipe(SYSG,[[0,-0.19,-1.10],[6,-0.19,-1.10],[12,-0.19,-1.10]],MAT.pipes.gray,.022);
+  pipe(SYSG,[[0,-0.24,-1.40],[6,-0.24,-1.40],[12,-0.24,-1.40]],MAT.pipes.vac,.024);
+  pipe(SYSG,[[0,-0.13,0.80],[6,-0.13,0.80],[12,-0.13,0.80]],MAT.pipes.elec,.026);
+  pipe(SYSG,[[0,2.12,0],[6,2.12,0],[12,2.12,0]],MAT.pipes.air,.030);
+  /* 使用点支管 */
+  var taps=[
+    {x:2.5,z:-2.0,m:MAT.pipes.water},{x:9.1,z:2.2,m:MAT.pipes.water},
+    {x:10.5,z:1.9,m:MAT.pipes.water},{x:10.5,z:-1.9,m:MAT.pipes.water},
+    {x:2.5,z:-1.9,m:MAT.pipes.gray},{x:9.1,z:2.1,m:MAT.pipes.gray},
+    {x:10.5,z:1.9,m:MAT.pipes.vac},{x:6.0,z:1.5,m:MAT.pipes.elec},
+    {x:9.1,z:2.0,m:MAT.pipes.elec},{x:2.5,z:-1.8,m:MAT.pipes.elec}
+  ];
+  taps.forEach(function(t){
+    var y0=-0.20, y1=0.90;
+    if(t.m===MAT.pipes.air) y1=2.12;
+    pipe(SYSG,[[t.x,-0.13,t.z<0?-0.80:0.80],[t.x,y0,t.z],[t.x,y1,t.z]],t.m,.014);
+    var dot=new T.Mesh(new T.SphereGeometry(0.045,10,8),t.m); dot.position.set(t.x,y1,t.z); SYSG.add(dot);
+  });
+  /* 防水挡边（湿区/电区分界） */
+  box(SYSG,12,0.20,0.02,MAT.goldDk,6,-0.14,0.05);
+  return g;
+}
+
+/* ---- 场景装配 ---- */
+function buildScene(canvas){
+  if(!T) return null;
+  var renderer;
+  try{ renderer=new T.WebGLRenderer({canvas:canvas,antialias:true,alpha:false}); }
+  catch(e){ return null; }
+  if(!renderer) return null;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+  if(T.sRGBEncoding) renderer.outputEncoding=T.sRGBEncoding;
+  var scene=new T.Scene(); scene.background=new T.Color(0x05070b);
+  scene.fog=new T.Fog(0x05070b,20,52);
+  var camera=new T.PerspectiveCamera(42,1,0.05,140);
+  initMaterials();
+  var root=new T.Group(); scene.add(root);
+  ZONES.forEach(function(z){ ZG[z.id]=new T.Group(); root.add(ZG[z.id]); });
+  buildShell(scene); buildFloor(scene); buildCeiling(scene);
+  buildEntry(); buildBar(); buildStools(); buildLounge();
+  buildSuites(); buildSeats(); buildAmenities();
+  buildGalley(); buildCarts(); buildLavatory(); buildShower();
+  buildAft(); buildSystems();
+  /* 灯光 */
+  var hemi=new T.HemisphereLight(0xdce8ff,0x2a1c12,.62); scene.add(hemi);
+  var sun=new T.DirectionalLight(0xfff1d8,1.05); sun.position.set(3,10,9);
+  sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.camera.left=-10; sun.shadow.camera.right=10; sun.shadow.camera.top=10; sun.shadow.camera.bottom=-10;
+  sun.shadow.camera.near=1; sun.shadow.camera.far=32; scene.add(sun);
+  var winL=new T.PointLight(0x9cc9f2,.55,16); winL.position.set(4,1.7,-4.2); scene.add(winL);
+  var fill=new T.DirectionalLight(0xffe9cc,.40); fill.position.set(11,6,-7); scene.add(fill);
+  var amb=new T.PointLight(0xffbf78,.55,12); amb.position.set(2.5,2.0,-1.2); scene.add(amb);
+  var amb2=new T.PointLight(0xffbf78,.42,12); amb2.position.set(9.3,2.0,1.3); scene.add(amb2);
+  var emg=new T.PointLight(0xff4030,0,14); emg.position.set(6,0.6,0); scene.add(emg);
+  var state={ cut:true, explode:false, wire:false, systems:false, light:"day", zone:"all", sel:null,
+              camTween:null, expT:0, expTargets:{}, expOrig:{} };
+  ZONES.forEach(function(z,i){ state.expOrig[z.id]=0; state.expTargets[z.id]=0; });
+  var S={ renderer:renderer,scene:scene,camera:camera,root:root,state:state,
+          sun:sun,hemi:hemi,winL:winL,amb:amb,amb2:amb2,emg:emg,
+          ray:new T.Raycaster(), mouse:new T.Vector2(),
+          orbit:{ theta:0, phi:0, r:1, target:new T.Vector3(6,1.15,0) },
+          canvas:canvas, labels:[], viewW:0, viewH:0 };
+  /* 初始相机：斜上方从右舷外侧看进来 */
+  setCamFromPreset(S,[14.0,5.8,9.8,6,1.10,0]);
+  applyCut(S); applyLight(S,"day"); applySystems(S); applyExplodeTargets(S);
+  return S;
+}
+function setCamFromPreset(S,a){
+  var t=new T.Vector3(a[3],a[4],a[5]), d=new T.Vector3(a[0]-a[3],a[1]-a[4],a[2]-a[5]);
+  S.orbit.target.copy(t); S.orbit.r=d.length();
+  S.orbit.phi=Math.acos(clamp(d.y/S.orbit.r,-1,1));
+  S.orbit.theta=Math.atan2(d.z,d.x);
+  updateCamera(S);
+}
+function updateCamera(S){
+  var o=S.orbit, sp=Math.sin(o.phi), cp=Math.cos(o.phi);
+  S.camera.position.set(o.target.x+o.r*sp*Math.cos(o.theta), o.target.y+o.r*cp, o.target.z+o.r*sp*Math.sin(o.theta));
+  S.camera.lookAt(o.target);
+}
+function camTo(S,a,ms){
+  var t=new T.Vector3(a[3],a[4],a[5]), d=new T.Vector3(a[0]-a[3],a[1]-a[4],a[2]-a[5]);
+  var to={ tx:t.x,ty:t.y,tz:t.z, r:d.length(), phi:Math.acos(clamp(d.y/d.length(),-1,1)), theta:Math.atan2(d.z,d.x) };
+  var th=to.theta, cur=S.orbit.theta;
+  while(th-cur>Math.PI) th-=2*Math.PI; while(th-cur<-Math.PI) th+=2*Math.PI;
+  to.theta=th;
+  S.state.camTween={ from:{tx:S.orbit.target.x,ty:S.orbit.target.y,tz:S.orbit.target.z,r:S.orbit.r,phi:S.orbit.phi,theta:cur},
+                     to:to, t0:performance.now(), dur:ms||700 };
+}
+function applyCut(S){
+  var c=S.state.cut;
+  if(SHELL_R) SHELL_R.visible=!c;
+  if(CEIL) CEIL.visible=!c;
+  $("#viewer").classList.toggle("cut",c);
+  $("#btnCut").classList.toggle("active",c);
+}
+function applySystems(S){
+  if(SYSG) SYSG.visible=S.state.systems;
+  $("#viewer").classList.toggle("systems",S.state.systems);
+  $("#btnSystems").classList.toggle("active",S.state.systems);
+}
+function applyLight(S,mode){
+  S.state.light=mode;
+  if(mode==="day"){ S.sun.intensity=1.05; S.hemi.intensity=.62; S.winL.intensity=.55; S.amb.intensity=.18; S.amb2.intensity=.16; S.emg.intensity=0; }
+  else if(mode==="night"){ S.sun.intensity=.16; S.hemi.intensity=.22; S.winL.intensity=.10; S.amb.intensity=1.05; S.amb2.intensity=.9; S.emg.intensity=0; }
+  else { S.sun.intensity=.05; S.hemi.intensity=.10; S.winL.intensity=0; S.amb.intensity=0; S.amb2.intensity=0; S.emg.intensity=1.5; }
+  MAT.lamp.emissiveIntensity=(mode==="emergency")?.2:(mode==="night"?1.8:1.1);
+  MAT.path.emissiveIntensity=(mode==="emergency")?2.2:.85;
+  MAT.screen.emissiveIntensity=(mode==="emergency")?.1:(mode==="night"?1.15:.75);
+}
+function applyExplodeTargets(S){
+  var e=S.state.explode, order={S:0,E:1,B:2,F:3,G:4,L:5,A:6};
+  ZONES.forEach(function(z){
+    var k=order[z.id]||0;
+    S.state.expTargets[z.id]=e?(k===0?0:(k%2?1:-1)*(0.30+k*0.12)):0;
+  });
+  $("#viewer").classList.toggle("explode",e);
+  $("#btnExplode").classList.toggle("active",e);
+}
+function applyWire(S){
+  var w=S.state.wire;
+  Object.keys(MAT).forEach(function(k){
+    var m=MAT[k];
+    if(m && m.isMaterial && k!=="pipes" && k!=="sky") m.wireframe=w;
+    else if(k==="pipes") Object.keys(m).forEach(function(q){ m[q].wireframe=w; });
+  });
+  $("#btnWire").classList.toggle("active",w);
+}
+function resizeScene(S){
+  if(!S) return;
+  var el=$("#viewer"), w=el.clientWidth||900, h=S.canvas.clientHeight||480;
+  if(w===S.viewW && h===S.viewH) return;
+  S.viewW=w; S.viewH=h;
+  S.renderer.setSize(w,h,false); S.camera.aspect=w/h; S.camera.updateProjectionMatrix();
+}
+function projectLabels(S){
+  var boxEl=$("#labels"), w=S.viewW, h=S.viewH;
+  for(var i=0;i<S.labels.length;i++){
+    var L=S.labels[i], v=new T.Vector3(L.x,L.y,L.z).project(S.camera);
+    var vis=v.z<1 && Math.abs(v.x)<1.15 && Math.abs(v.y)<1.15;
+    L.el.style.display=vis?"block":"none";
+    if(vis){ L.el.style.left=((v.x*.5+.5)*w)+"px"; L.el.style.top=((-v.y*.5+.5)*h)+"px"; }
+  }
+}
+function frame(S,now){
+  if(!S) return;
+  resizeScene(S);
+  var st=S.state, o=S.orbit;
+  if(st.camTween){
+    var tw=st.camTween, u=clamp((now-tw.t0)/tw.dur,0,1), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    o.target.set(tw.from.tx+(tw.to.tx-tw.from.tx)*e, tw.from.ty+(tw.to.ty-tw.from.ty)*e, tw.from.tz+(tw.to.tz-tw.from.tz)*e);
+    o.r=tw.from.r+(tw.to.r-tw.from.r)*e; o.phi=tw.from.phi+(tw.to.phi-tw.from.phi)*e; o.theta=tw.from.theta+(tw.to.theta-tw.from.theta)*e;
+    if(u>=1) st.camTween=null;
+    updateCamera(S);
+  }
+  ZONES.forEach(function(z){
+    var g=ZG[z.id], tgt=st.expTargets[z.id]||0;
+    g.position.z+=(tgt-g.position.z)*0.12;
+  });
+  if(S.hl) S.hl.update();
+  S.renderer.render(S.scene,S.camera);
+  projectLabels(S);
+  S.raf=requestAnimationFrame(function(t){ frame(S,t); });
+}
+
+/* ------------------------------------------------------------------ 3. 应用逻辑 */
+function renderZones(){
+  var h='<li><button data-z="all" class="sel">全部区域 <span style="float:right;color:#718096">16 部位</span></button></li>';
+  ZONES.forEach(function(z){
+    var n=PARTS.filter(function(p){ return p.z===z.id; }).length;
+    h+='<li><button data-z="'+z.id+'">'+esc(z.n)+' <span style="float:right;color:#718096">'+n+'</span></button></li>';
+  });
+  $("#zoneTree").innerHTML=h;
+  var sel=$("#zoneSel"), o='<option value="all">全部</option>';
+  ZONES.forEach(function(z){ o+='<option value="'+z.id+'">'+esc(z.n)+' · X '+z.x0.toFixed(1)+'–'+z.x1.toFixed(1)+' m</option>'; });
+  sel.innerHTML=o;
+}
+function renderPartList(q){
+  q=(q||"").trim().toLowerCase();
+  var h="", count=0, lastZ="";
+  PARTS.forEach(function(p){
+    var hay=[p.n,p.en,p.mat,p.cert,p.why,p.dim,p.sys,p.risk].join(" ").toLowerCase();
+    if(q && hay.indexOf(q)<0) return;
+    if(p.z!==lastZ){ h+='<div class="grp" style="color:#718096;font-size:10.5px;letter-spacing:.1em;margin:9px 0 4px">'+esc(zone(p.z).n)+'</div>'; lastZ=p.z; }
+    h+='<button data-p="'+p.id+'"><span>'+esc(p.n)+'</span><i>'+esc(p.en)+' · '+p.items.length+' 项 BOM · '+partMass(p)+' kg</i></button>';
+    count++;
+  });
+  $("#partList").innerHTML=h||'<div style="color:var(--mut);font-size:12px;padding:8px">没有匹配的部件</div>';
+  $("#partCount").textContent=count+" / "+PARTS.length;
+  var cur=$("#partList button.sel");
+  if(cur) cur.className="";
+  if(SC && SC.state.sel){ var b=$('#partList button[data-p="'+SC.state.sel+'"]'); if(b) b.className="sel"; }
+}
+function visibleChain(o){ while(o){ if(o.visible===false) return false; o=o.parent; } return true; }
+function selectPart(id,focus){
+  var p=partById(id);
+  if(SC) SC.state.sel=id;
+  $$("#partList button").forEach(function(b){ b.classList.toggle("sel",b.getAttribute("data-p")===id); });
+  $$(".lab").forEach(function(l){ l.classList.toggle("on",l.getAttribute("data-z")===p.z); });
+  renderInfo(p);
+  if(SC){
+    if(SC.hl){ SC.scene.remove(SC.hl); SC.hl.geometry.dispose(); SC.hl=null; }
+    try{ SC.hl=new T.BoxHelper(PARTG[id],0xf0d7a5); SC.hl.material.depthTest=false; SC.scene.add(SC.hl); }catch(e){}
+    if(focus) camTo(SC,p.cam,760);
+    $("#stat").textContent="已选："+p.n+" · "+p.dim;
+    $("#camInfo").textContent=zone(p.z).n.toUpperCase().slice(0,12);
+  }
+  notify();
+}
+function renderInfo(p){
+  var rows=[["尺寸",p.dim],["材料",p.mat],["表面",p.finish],["安装",p.mount],["系统",p.sys],
+            ["适航",p.cert],["人机",p.ergo],["维护",p.maint],["风险",p.risk]];
+  var h='<h2>'+esc(p.n)+'</h2><div class="en">'+esc(p.en)+'</div>'+
+        '<span class="badge '+p.lvl+'">'+p.lvl+' 级口径</span><span class="badge">'+esc(zone(p.z).n)+'</span>'+
+        '<span class="badge">'+partMass(p)+' kg</span><span class="badge">X '+zone(p.z).x0.toFixed(1)+'–'+zone(p.z).x1.toFixed(1)+' m</span><dl>';
+  rows.forEach(function(r){ h+='<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'; });
+  h+='</dl><div class="why"><b>设计取舍 · </b>'+esc(p.why)+'</div><div class="sub"><b>构成 / BOM 明细</b><br>';
+  p.items.forEach(function(it){ h+='<div style="padding:3px 0;border-bottom:1px solid #1c2632">'+esc(it.n)+' <span style="color:#718096">'+esc(it.dim)+'</span> · <b>'+it.m+' kg</b><br><span style="color:#718096">'+esc(it.note)+'</span></div>'; });
+  h+='</div>';
+  $("#infoBox").innerHTML=h;
+}
+function renderWhy(){ $("#whyCards").innerHTML=WHY.map(function(w,i){
+  return '<div class="card"><h4>'+(i+1)+' · '+esc(w[0])+'</h4><p>'+esc(w[1])+'</p></div>'; }).join(""); }
+function renderSys(){ $("#sysCards").innerHTML=SYS.map(function(s){
+  return '<div class="card"><h4>'+esc(s[0])+'</h4><div class="flow">'+s[1]+'</div></div>'; }).join(""); }
+function renderCert(){
+  var h='<thead><tr><th>条款 / 标准</th><th>主题</th><th>要求量级</th><th>本模块响应</th><th>级别</th></tr></thead><tbody>';
+  CERTS.forEach(function(c){ h+='<tr><td><b>'+esc(c[0])+'</b></td><td>'+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+esc(c[3])+'</td><td><span class="badge '+c[4]+'">'+c[4]+'</span></td></tr>'; });
+  $("#certTable").innerHTML=h+"</tbody>";
+}
+function renderBom(q){
+  q=(q||"").trim().toLowerCase();
+  var rows=[],sum=0,n=0;
+  PARTS.forEach(function(p){ p.items.forEach(function(it){
+    var hay=[p.n,it.n,it.dim,it.note,p.mat,zone(p.z).n].join(" ").toLowerCase();
+    if(q && hay.indexOf(q)<0) return;
+    rows.push('<tr><td>'+esc(zone(p.z).n)+'</td><td><b>'+esc(it.n)+'</b></td><td>'+esc(p.n)+'</td><td>'+esc(it.dim)+'</td><td>'+esc(it.note)+'</td><td class="num">'+it.m+'</td></tr>');
+    sum+=it.m; n++;
+  }); });
+  $("#bomTable").innerHTML='<thead><tr><th>分区</th><th>物料</th><th>所属部位</th><th>规格</th><th>备注</th><th style="text-align:right">质量 kg</th></tr></thead><tbody>'+rows.join("")+'</tbody>';
+  $("#bomSum").textContent="显示 "+n+" 行 / 合计 "+sum+" kg · 全模块 "+TOTAL_MASS+" kg · 重心 X "+CG_X.toFixed(2)+" m";
+}
+var QKEY="wb_luxury_cabin_quiz_v1", qAnswers={}, qCorrect=0;
+function renderQuiz(){
+  var best=parseInt(lsGet(QKEY)||"0",10)||0;
+  $("#quizScore").innerHTML="共 "+QUIZ.length+" 题 · 当前答对 <b>"+qCorrect+"</b> · 历史最高 <b>"+best+"</b> / "+QUIZ.length;
+  $("#quizBox").innerHTML=QUIZ.map(function(q,i){
+    return '<div class="q" data-q="'+i+'"><div class="qt">'+(i+1)+'. '+esc(q.q)+'</div><div class="opts">'+
+      q.o.map(function(o,j){ return '<button data-o="'+j+'">'+String.fromCharCode(65+j)+'. '+esc(o)+'</button>'; }).join("")+
+      '</div><div class="ex"><b>解析 · </b>'+esc(q.e)+'</div></div>';
+  }).join("");
+}
+function renderSrc(){ $("#srcBox").innerHTML=SRC.map(function(s){
+  return '<div class="card"><h4>'+esc(s[0])+'</h4><p>'+esc(s[1])+'</p>'+(s[2]?'<p style="margin-top:8px"><a href="'+esc(s[2])+'" target="_blank" rel="noopener">公开资料入口 ↗</a></p>':'')+'</div>'; }).join(""); }
+
+/* ---- 俯视平面（真实比例 100 px = 1 m，带尺寸标注） ---- */
+function PX(x){ return 20+x*100; }
+function PY(z){ return 20+(z+2.92)*100; }
+function planRect(x0,x1,z0,z1,fill,label,pid,fs){
+  var x=PX(x0), y=PY(z0), w=(x1-x0)*100, h=(z1-z0)*100;
+  var s='<rect class="plan-zone" data-p="'+pid+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+fill+'" opacity=".88"></rect>'+
+        '<text class="plan-txt" x="'+(x+w/2)+'" y="'+(y+h/2+3)+'" font-size="'+(fs||9)+'">'+esc(label)+'</text>';
+  return s;
+}
+function buildPlan(){
+  var s='';
+  s+='<rect x="20" y="20" width="1200" height="584" rx="60" fill="#111823" stroke="#4a5a70" stroke-width="2"></rect>';
+  s+='<rect x="26" y="26" width="1188" height="572" rx="56" fill="#0d141e" stroke="#26364a" stroke-width="1"></rect>';
+  /* 中央通道 720 mm */
+  s+='<rect x="20" y="'+PY(-0.36)+'" width="1200" height="72" fill="#1b2531" opacity=".85"></rect>';
+  s+='<text class="plan-dim" x="'+PX(6)+'" y="'+PY(0)+'" text-anchor="middle">中央通道 720 mm（25.815 下限 381/508 mm）</text>';
+  /* 分区底色 */
+  ZONES.forEach(function(z){ if(z.id==="S") return;
+    s+='<rect x="'+PX(z.x0)+'" y="26" width="'+((z.x1-z.x0)*100)+'" height="572" fill="'+z.c+'" opacity=".10"></rect>';
+    s+='<text class="plan-dim" x="'+PX((z.x0+z.x1)/2)+'" y="'+(PY(2.92)-8)+'" text-anchor="middle">'+esc(z.n)+'</text>'; });
+  /* 具体布置（点击直达部件档案） */
+  s+=planRect(0.05,1.35,-2.70,-2.10,"#6b5334","迎宾柜 / 玄关","entry");
+  s+=planRect(0.05,1.35,2.10,2.70,"#6b5334","衣帽柜 · 跳座椅","entry");
+  s+=planRect(1.45,3.55,-2.68,-1.35,"#8a5c38","弧形吧台 + 酒柜","bar");
+  s+=planRect(1.80,3.35,-1.25,-0.62,"#7a5a3e","吧椅 × 3","stool");
+  s+=planRect(1.80,3.30,1.60,2.68,"#4b5d7a","双人卡座 / 餐桌","lounge");
+  SUITES.forEach(function(su){
+    var z0=su.s<0?-2.68:0.38, z1=su.s<0?-0.38:2.68;
+    s+=planRect(su.x0,su.x1,z0,z1,"#3d5170","套间 "+su.n+" · 2 300 × 1 300","seat");
+    s+=planRect(su.x0,su.x0+0.62,Math.min(z0,z1)+0.02,Math.min(z0,z1)+0.20,"#82b0ff","门 620","suite",7);
+  });
+  s+=planRect(8.45,9.75,1.60,2.68,"#4e6b5a","主厨房 Galley","galley");
+  s+=planRect(8.55,9.55,0.55,1.45,"#4e6b5a","餐车 × 2","cart",8);
+  s+=planRect(9.85,11.15,1.75,2.68,"#3f6a72","客用盥洗室","lavatory");
+  s+=planRect(9.85,11.15,-2.68,-1.15,"#3f6a72","淋浴 SPA 5 min","shower");
+  s+=planRect(11.25,11.95,-2.68,-1.75,"#6a4a4a","应急柜","aft",8);
+  s+=planRect(11.25,11.95,1.75,2.68,"#6a4a4a","应急柜","aft",8);
+  /* 门与尺寸线 */
+  s+='<rect x="14" y="'+PY(-0.535)+'" width="12" height="107" fill="#d9b26f"></rect>';
+  s+='<text class="plan-dim" x="4" y="'+PY(0)+'" transform="rotate(-90 4 '+PY(0)+')" text-anchor="middle">1 070 mm 门洞</text>';
+  s+='<line x1="20" y1="612" x2="1220" y2="612" stroke="#d9b26f" stroke-width="1"></line>';
+  s+='<text class="plan-dim" x="620" y="610" text-anchor="middle" fill="#d9b26f">X 0 → 12 000 mm（模块全长）</text>';
+  s+='<line x1="1230" y1="20" x2="1230" y2="604" stroke="#d9b26f" stroke-width="1"></line>';
+  s+='<text class="plan-dim" x="1236" y="312" transform="rotate(90 1236 312)" text-anchor="middle" fill="#d9b26f">机身内径 5 840 mm</text>';
+  /* 分区刻度 */
+  for(var i=0;i<=12;i++){ s+='<line x1="'+PX(i)+'" y1="604" x2="'+PX(i)+'" y2="610" stroke="#8fa4b8"></line>'+
+    '<text class="plan-dim" x="'+PX(i)+'" y="602" text-anchor="middle">'+i+'m</text>'; }
+  s+='<text class="plan-dim" x="30" y="40" fill="#8fa4b8">俯视 · 上 = 左舷 / 下 = 右舷 · 比例 1:10（100 px = 1 m）· 点色块看部位档案</text>';
+  $("#planSvg").innerHTML=s;
+}
+
+/* ---- 工程校验（滑块驱动的实时核算） ---- */
+function calc(){
+  var pax=+$("#pax").value, hours=+$("#hours").value, showers=+$("#showers").value, bags=+$("#bags").value;
+  $("#paxV").textContent=pax; $("#hoursV").textContent=hours; $("#showersV").textContent=showers; $("#bagsV").textContent=bags;
+  var drink=pax*0.25*hours, ice=4, galleyWater=pax*1.0,
+      wash=pax*0.5*(1+hours/8), toilet=pax*1.2*(1+hours/8), showerW=showers*30;
+  var need=drink+ice+galleyWater+wash+toilet+showerW;
+  var grey=wash+showerW+pax*1.2, sewage=toilet;
+  var meals=Math.ceil(hours/6)+1, portions=pax*meals, cartCap=2*28;
+  var baseKw=1.4+0.9+0.6+0.3, kitchenKw=6*0.35, heaterKwh=showers*(5/60)*2;
+  var kwh=(baseKw+kitchenKw)*hours+heaterKwh, peak=baseKw+6.0;
+  var paxKg=pax*80, bagKg=bags*12, cg=(TOTAL_MASS*CG_X+paxKg*6.0+bagKg*11.3)/(TOTAL_MASS+paxKg+bagKg);
+  var rows=[
+    ["清水需求", "饮用 "+drink.toFixed(1)+" + 制冰 4 + 备餐 "+galleyWater.toFixed(1)+" + 洗手 "+wash.toFixed(1)+" + 真空冲洗 "+toilet.toFixed(1)+" + 淋浴 "+showerW+" L", need.toFixed(1)+" L / 120 L", need<=120],
+    ["灰水排放", "洗手 + 淋浴 + 厨房水槽 → 过滤 → 加热排水桅杆", grey.toFixed(1)+" L", true],
+    ["真空污水", "1.2 L/次 × "+pax+" 人 × (1 + h/6) 次", sewage.toFixed(1)+" L / 90 L", sewage<=90],
+    ["淋浴供水", "5 min × 6 L/min × "+showers+" 次（机械限时阀冗余）", showerW+" L", showerW<=80],
+    ["电耗 / 峰值", "基础 3.2 kW + 厨房占空 2.1 kW，另计热水器短时 kWh（与厨房互锁）", kwh.toFixed(1)+" kWh · 联锁峰值 "+peak.toFixed(1)+" kW / 10 kW", peak<=10.0],
+    ["餐食与餐车", "主餐 "+Math.ceil(hours/6)+" + 点心 1 → "+portions+" 份", cartCap+" 份（2 车 × 28）", portions<=cartCap],
+    ["通道净宽", "25.815 低位 ≥ 381 / 高位 ≥ 508 mm", "720 mm · 富余 212 mm", true],
+    ["出口可达", "最远套间 X 8.4 m → 前登机门", "8.4 m ≤ 18 m", true],
+    ["模块重心", "基础 "+TOTAL_MASS+" kg @ "+CG_X.toFixed(2)+" m + 乘员 @6.0 m + 行李 @11.3 m", cg.toFixed(2)+" m（设计带 6.3–6.8）", cg>=6.3&&cg<=6.8],
+    ["座位数", "4 套间 × 2 座", pax+" / 8", pax<=8]
+  ];
+  var bad=rows.filter(function(r){ return !r[3]; });
+  $("#calcVerdict").className="verdict"+(bad.length?" bad":"");
+  $("#calcVerdict").innerHTML=bad.length
+    ? "<b>"+bad.length+" 项超出设计值：</b>"+bad.map(function(r){ return esc(r[0])+"（"+esc(r[2])+"）"; }).join("；")+"。可下调淋浴次数 / 航段时长，或提高清水箱容量与断路器分配上限。"
+    : "<b>全部通过 "+rows.length+" 项校核。</b>清水、真空污水、餐车、配电、通道、出口与重心均在本模块设计包线内；数值为教育级估算（C 级口径）。";
+  var h='<thead><tr><th>校核项</th><th>计算依据</th><th>结果</th><th>判定</th></tr></thead><tbody>';
+  rows.forEach(function(r){ h+='<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td style="color:'+(r[3]?"#7fdc9e":"#ff8a7a")+'">'+(r[3]?"✓ 满足":"✕ 超限")+'</td></tr>'; });
+  $("#calcOut").innerHTML=h+"</tbody>";
+  notify();
+}
+
+/* ---- 交互绑定 ---- */
+function bindControls(){
+  $("#zoneTree").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-z]"); if(!b) return;
+    var z=b.getAttribute("data-z");
+    $$("#zoneTree button").forEach(function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
+    $("#zoneSel").value=z;
+    if(z==="all"){ renderPartList($("#partFilter").value); if(SC) camTo(SC,zone("S").cam,760); }
+    else { renderPartList($("#partFilter").value); if(SC) camTo(SC,zone(z).cam,760); }
+  });
+  $("#zoneSel").addEventListener("change",function(){
+    var z=this.value; $$("#zoneTree button").forEach(function(x){ x.classList.toggle("sel",x.getAttribute("data-z")===z); });
+    if(SC) camTo(SC,zone(z==="all"?"S":z).cam,760);
+  });
+  $("#partFilter").addEventListener("input",function(){ renderPartList(this.value); });
+  $("#partList").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-p]"); if(b) selectPart(b.getAttribute("data-p"),true);
+  });
+  $("#btnOverview").addEventListener("click",function(){ if(SC){ applyExplodeTargets(SC); camTo(SC,zone("S").cam,800); } });
+  $("#btnReset").addEventListener("click",function(){ if(SC) camTo(SC,[14.0,5.8,9.8,6,1.10,0],700); });
+  $("#btnCut").addEventListener("click",function(){ if(SC){ SC.state.cut=!SC.state.cut; applyCut(SC); } });
+  $("#btnExplode").addEventListener("click",function(){ if(SC){ SC.state.explode=!SC.state.explode; applyExplodeTargets(SC); } });
+  $("#btnWire").addEventListener("click",function(){ if(SC){ SC.state.wire=!SC.state.wire; applyWire(SC); } });
+  $("#btnSystems").addEventListener("click",function(){ if(SC){ SC.state.systems=!SC.state.systems; applySystems(SC); } });
+  $("#btnPlan").addEventListener("click",function(){
+    var w=$("#planWrap"), on=w.style.display!=="block";
+    w.style.display=on?"block":"none"; this.classList.toggle("active",on); notify();
+  });
+  $("#btnFull").addEventListener("click",function(){
+    var v=$("#viewer"); if(v.requestFullscreen) v.requestFullscreen(); else if(v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+  });
+  $("#lightSel").addEventListener("change",function(){ if(SC) applyLight(SC,this.value); });
+  ["pax","hours","showers","bags"].forEach(function(id){ $("#"+id).addEventListener("input",calc); });
+  $("#bomFilter").addEventListener("input",function(){ renderBom(this.value); });
+  $("#bomAll").addEventListener("click",function(){ $("#bomFilter").value=""; renderBom(""); });
+  $("#planSvg").addEventListener("click",function(e){
+    var r=e.target.closest(".plan-zone"); if(!r) return;
+    selectPart(r.getAttribute("data-p"),!!SC);
+    if(!SC) $("#planWrap").scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+  $("#labels").addEventListener("click",function(e){
+    var l=e.target.closest(".lab[data-z]"); if(!l||!SC) return;
+    var z=l.getAttribute("data-z"); $("#zoneSel").value=z; camTo(SC,zone(z).cam,760);
+  });
+  $("#quizBox").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-o]"); if(!b) return;
+    var q=b.closest(".q"), qi=+q.getAttribute("data-q"), oi=+b.getAttribute("data-o");
+    if(qAnswers[qi]!=null) return;
+    qAnswers[qi]=oi; var right=QUIZ[qi].a===oi; if(right) qCorrect++;
+    $$("button",q).forEach(function(x,j){ if(j===QUIZ[qi].a) x.classList.add("right"); });
+    if(!right) b.classList.add("wrong");
+    q.querySelector(".ex").classList.add("on");
+    var best=Math.max(parseInt(lsGet(QKEY)||"0",10)||0,qCorrect); lsSet(QKEY,String(best)); renderQuizScoreOnly();
+  });
+  if(SC) bindCanvas(SC);
+  window.addEventListener("resize",function(){ if(SC){ SC.viewW=0; resizeScene(SC); } notify(); });
+}
+function renderQuizScoreOnly(){
+  var best=parseInt(lsGet(QKEY)||"0",10)||0;
+  $("#quizScore").innerHTML="共 "+QUIZ.length+" 题 · 当前答对 <b>"+qCorrect+"</b> · 历史最高 <b>"+best+"</b> / "+QUIZ.length;
+}
+function bindCanvas(S){
+  var c=S.canvas, drag=null, moved=0;
+  c.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  c.addEventListener("pointerdown",function(e){
+    drag={x:e.clientX,y:e.clientY,btn:e.button,theta:S.orbit.theta,phi:S.orbit.phi,
+          tx:S.orbit.target.x,ty:S.orbit.target.y,tz:S.orbit.target.z}; moved=0;
+    S.state.camTween=null;
+    try{ c.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  c.addEventListener("pointermove",function(e){
+    if(!drag) return;
+    var dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved+=Math.abs(dx)+Math.abs(dy);
+    if(drag.btn===2){
+      var s=S.orbit.r*0.0016, a=S.orbit.theta;
+      S.orbit.target.x=drag.tx+(dx*Math.sin(a)-0)*s;
+      S.orbit.target.z=drag.tz-(dx*Math.cos(a))*s;
+      S.orbit.target.y=clamp(drag.ty+dy*s,-1,4);
+    }else{
+      S.orbit.theta=drag.theta-dx*0.006;
+      S.orbit.phi=clamp(drag.phi-dy*0.006,0.12,Math.PI*0.49);
+    }
+    updateCamera(S);
+  });
+  c.addEventListener("pointerup",function(e){
+    if(!drag) return;
+    var wasClick=moved<6 && drag.btn===0;
+    drag=null;
+    if(wasClick) pick(e);
+  });
+  c.addEventListener("pointercancel",function(){ drag=null; });
+  c.addEventListener("wheel",function(e){
+    e.preventDefault(); S.state.camTween=null;
+    S.orbit.r=clamp(S.orbit.r*(1+(e.deltaY>0?0.10:-0.10)),2.2,46); updateCamera(S);
+  },{passive:false});
+  function pick(e){
+    var r=c.getBoundingClientRect();
+    S.mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+    S.ray.setFromCamera(S.mouse,S.camera);
+    var hits=S.ray.intersectObjects(S.root.children,true);
+    for(var i=0;i<hits.length;i++){
+      var o=hits[i].object, pid=null;
+      if(!visibleChain(o)) continue;
+      while(o && !pid){ if(o.userData && o.userData.pid) pid=o.userData.pid; o=o.parent; }
+      if(pid){ selectPart(pid,false); return; }
+    }
+  }
+}
+
+/* ---- 启动 ---- */
+function init(){
+  renderZones(); renderPartList(""); renderWhy(); renderSys(); renderCert(); renderBom(""); renderQuiz(); renderSrc(); buildPlan(); calc();
+  SC=buildScene($("#stage"));
+  if(!SC){
+    $("#viewer").innerHTML='<div style="padding:46px 20px;color:#d9b26f;text-align:center;font-size:13px">'+
+      '本机未提供 WebGL / 未加载到 three.min.js，3D 视图已降级。<br>俯视平面图、16 个部位档案、BOM、工程校验与自测照常可用。</div>';
+    $("#planWrap").style.display="block"; $("#btnPlan").classList.add("active");
+    ["btnOverview","btnCut","btnExplode","btnWire","btnSystems","btnReset","btnFull"].forEach(function(id){ $("#"+id).disabled=true; $("#"+id).style.opacity=".45"; });
+  }else{
+    ZONES.forEach(function(z){
+      if(z.id==="S") return;
+      var el=document.createElement("div"); el.className="lab"; el.setAttribute("data-z",z.id);
+      el.textContent=z.n; $("#labels").appendChild(el);
+      SC.labels.push({el:el,x:(z.x0+z.x1)/2,y:2.05,z:0});
+    });
+    resizeScene(SC); frame(SC,performance.now());
+  }
+  bindControls();
+  selectPart("bar",false);
+  setTimeout(notify,120); setTimeout(notify,600);
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+
+})();
+</script>
+</body>
+</html>

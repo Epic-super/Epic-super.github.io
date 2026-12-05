@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="../../assets/pwa/icon-192.png">
+<link rel="canonical" href="https://epic-super.github.io/lab/products/tiangong-3d.html">
+<title>天宫空间站 · 3D 建模与航天学习台</title>
+<meta name="description" content="中国空间站（天宫 / CSS）参数化 3D 建模学习台：三舱 T 字构型、在轨建造历程、轨道力学、交会对接、部件档案与自测题。参考 GitHub 与官方公开资料。">
+<style>
+  :root{color-scheme:dark;--bg:#080d16;--bg2:#0d1522;--card:#131d2c;--line:#243449;--txt:#e8eef7;--mut:#94a6bd;--cyan:#4ecdc4;--gold:#ffd45e;--red:#ff7a72;--blue:#78a9ff;--violet:#a78bfa;--green:#6ee7a8;--focus:#4ecdc4}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:radial-gradient(1100px 520px at 72% -12%,#17304a 0,transparent 62%),var(--bg);color:var(--txt);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button,select,input{font:inherit}
+  :focus-visible{outline:2px solid var(--focus)!important;outline-offset:2px}
+  .app{max-width:1240px;margin:0 auto;padding:14px 16px 54px}
+  .top{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .mark{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 210deg,var(--cyan),var(--blue),var(--red),var(--gold),var(--cyan));box-shadow:0 0 24px #4ecdc44a}
+  .brand h1{font-size:16px;letter-spacing:.06em;margin:0}
+  .brand small{display:block;color:var(--mut);font-size:10px;letter-spacing:.14em}
+  .top-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--mut);border-radius:8px;padding:7px 11px;font-size:12.5px}
+  .btn:hover{color:var(--cyan);border-color:var(--cyan)}
+  .btn.active,.btn.primary{color:#071b1b;background:var(--cyan);border-color:var(--cyan);font-weight:600}
+  .btn.warn{color:var(--gold);border-color:#6d5a22}
+  .hero{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.35fr);gap:16px;padding:18px 0 12px}
+  .eyebrow{color:var(--gold);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
+  .hero h2{font-size:clamp(28px,3.7vw,42px);line-height:1.15;margin:12px 0 10px;letter-spacing:.02em}
+  .hero h2 span{color:var(--cyan)}
+  .hero p{color:var(--mut);font-size:13.5px;max-width:460px}
+  .note{border-left:3px solid var(--gold);background:#1a1a12;color:#d8cdb0;font-size:12px;padding:9px 12px;border-radius:0 8px 8px 0;margin-top:14px}
+  .facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .facts span{font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:14px;padding:3px 10px;background:var(--bg2)}
+  .facts b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
+  .viewer{position:relative;border:1px solid var(--line);border-radius:14px;background:#04070e;overflow:hidden;min-height:440px}
+  #stage{display:block;width:100%;height:440px;touch-action:none;cursor:grab}
+  #stage:active{cursor:grabbing}
+  .hud{position:absolute;inset:10px;pointer-events:none;font-size:10px;letter-spacing:.09em;color:#7fa4bb}
+  .hud>span{position:absolute}
+  .tl{top:0;left:0}.tr{top:0;right:0}.bl{bottom:0;left:0}.br{bottom:0;right:0}
+  .hud .dockbox{position:absolute;left:10px;top:26px;color:var(--gold);font-size:11px;line-height:1.9;letter-spacing:.04em;display:none}
+  .viewer.dock .dockbox{display:block}
+  .viewer.dock .bl{display:none}
+  .hud .interiorbox{position:absolute;left:10px;top:26px;color:#bfe9ff;font-size:11px;line-height:1.9;letter-spacing:.04em;display:none;background:rgba(4,12,22,.62);border:1px solid #2b4a63;border-radius:7px;padding:7px 10px}
+  .hud .interiorbox b{color:var(--gold)}
+  .viewer.interior .interiorbox{display:block}
+  .viewer.interior .bl{display:none}
+  #insideCtl{display:none;gap:8px;flex-wrap:wrap;align-items:center}
+  #insideCtl.on{display:flex}
+  .level-note{font-size:12px;color:#d8cdb0;background:#1a1a12;border-left:2px solid var(--gold);padding:10px 12px;border-radius:0 8px 8px 0;margin-top:12px}
+  .labels{position:absolute;inset:0;pointer-events:none}
+  .lab{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;white-space:nowrap;color:var(--txt);background:rgba(6,14,24,.78);border:1px solid #3a5c72;border-radius:5px;padding:2px 7px;letter-spacing:.02em}
+  .lab:before{content:"";position:absolute;left:-5px;top:50%;width:4px;height:4px;border-radius:50%;background:var(--cyan)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--mut)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0}
+  .toolbar label{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+  .toolbar input[type=range]{width:120px;accent-color:var(--cyan)}
+  .toolbar select{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:5px 8px;font-size:12.5px}
+  .toolbar .sep{width:1px;height:20px;background:var(--line)}
+  .content{display:grid;grid-template-columns:220px minmax(0,1fr) 260px;gap:12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .panel h3{font-size:13px;letter-spacing:.06em;margin:0 0 11px;color:var(--txt)}
+  .panel h3 small{color:var(--mut);font-size:10px;letter-spacing:.08em;margin-left:6px}
+  .tree{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+  .tree li{margin:2px 0}
+  .tree .grp{color:var(--mut);font-size:10.5px;letter-spacing:.1em;margin:10px 0 4px;padding-left:4px}
+  .tree button{width:100%;text-align:left;cursor:pointer;color:var(--mut);background:transparent;border:0;border-left:2px solid transparent;padding:6px 8px;border-radius:4px;font-size:12.5px}
+  .tree button:hover,.tree button.sel{color:var(--cyan);background:#122b32;border-left-color:var(--cyan)}
+  .info h2{font-size:20px;margin:0 0 2px}
+  .info .en{color:var(--cyan);font-size:11px;letter-spacing:.1em}
+  .badge{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mut);margin:8px 5px 0 0}
+  .badge.A{color:var(--green);border-color:#2c6d4c}.badge.B{color:var(--blue);border-color:#33568c}.badge.C{color:var(--gold);border-color:#6d5a22}.badge.D{color:var(--violet);border-color:#58468d}
+  .info dl{display:grid;grid-template-columns:74px 1fr;gap:6px 10px;margin:14px 0;font-size:12.5px}
+  .info dt{color:var(--mut)}
+  .info dd{color:#dbe5f0}
+  .callout{margin-top:10px;padding:10px 12px;border-left:2px solid var(--gold);background:#1a1a12;color:#d8cdb0;font-size:12px;border-radius:0 8px 8px 0}
+  .metric{display:flex;justify-content:space-between;border-bottom:1px solid #1c2c3e;padding:6px 0;font-size:12px;color:var(--mut)}
+  .metric:last-child{border-bottom:0}
+  .metric b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
+  section.block{margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .sec-head h3{font-size:16px;letter-spacing:.03em}
+  .sec-head span{font-size:11.5px;color:var(--mut)}
+  .grid{display:grid;gap:12px}
+  .g3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h4{font-size:14px;margin:0 0 7px}
+  .card p{font-size:12.5px;color:var(--mut)}
+  .card .yr{color:var(--gold);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .timeline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  .tl-step{cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:11px;min-height:92px;color:var(--txt)}
+  .tl-step:hover{border-color:var(--cyan)}
+  .tl-step.on{border-color:var(--gold);background:#211c11}
+  .tl-step b{display:block;color:var(--gold);font-size:11px;margin-bottom:5px}
+  .tl-step strong{display:block;font-size:12.5px;margin-bottom:4px}
+  .tl-step span{display:block;color:var(--mut);font-size:11px;line-height:1.5}
+  .calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  pre{background:#080f19;border:1px solid var(--line);border-radius:9px;padding:12px;color:#cddcf0;font-size:11.5px;line-height:1.7;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .formula{color:var(--cyan);font-size:12.5px;line-height:2}
+  .formula code{background:#08131c;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:500;font-size:11.5px;letter-spacing:.04em}
+  td b{color:var(--txt)}
+  .q{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:14px;margin-bottom:10px}
+  .q .qt{font-size:13.5px;margin-bottom:9px}
+  .q .opts{display:grid;gap:6px}
+  .q button{text-align:left;cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--mut);border-radius:8px;padding:7px 10px;font-size:12.5px}
+  .q button:hover{border-color:var(--cyan);color:var(--txt)}
+  .q button.right{color:var(--green);border-color:#2c6d4c;background:#10251c}
+  .q button.wrong{color:var(--red);border-color:#7a3636;background:#251313}
+  .q .ex{display:none;margin-top:9px;font-size:12px;color:#d8cdb0;background:#1a1a12;border-left:2px solid var(--gold);padding:8px 11px;border-radius:0 7px 7px 0}
+  .q .ex.on{display:block}
+  .score{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+  .score b{color:var(--gold)}
+  .src{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .src a{display:block;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:11px 13px;font-size:12.5px}
+  .src a:hover{border-color:var(--cyan);text-decoration:none}
+  .src a small{display:block;color:var(--mut);font-size:11px;margin-top:4px;line-height:1.5}
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:16px;color:var(--mut);font-size:11.5px;line-height:1.9}
+  @media(max-width:1030px){.content{grid-template-columns:200px minmax(0,1fr)}.content>.telemetry{grid-column:1/-1}.hero{grid-template-columns:1fr}.timeline{grid-template-columns:repeat(3,minmax(0,1fr))}.calc{grid-template-columns:1fr}}
+  @media(max-width:680px){.app{padding:10px 10px 40px}.content{display:block}.content>.panel{margin-bottom:10px}#stage{height:340px}.viewer{min-height:340px}.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar input[type=range]{width:92px}}
+</style>
+<script>window.__WB_PUBLIC__=true;</script><style>[data-private]{display:none !important}</style></head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="mark"></div><div><h1>天宫空间站 · 3D 建模学习台</h1><small>TIANGONG CSS / PARAMETRIC DIGITAL TWIN · EDUCATION</small></div></div>
+    <div class="top-links">
+      <a class="btn" href="astro.html">← 星辰大海</a>
+      <a class="btn" href="../index.html">实验室</a>
+      <a class="btn" href="../../index.html">指挥台</a>
+      <button class="btn active" data-mode="structure">结构视图</button>
+      <button class="btn" data-mode="orbit">轨道视图</button>
+      <button class="btn" data-mode="dock">交会对接</button>
+      <button class="btn" data-mode="interior">舱内透视</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">public-data parametric modeling</div>
+      <h2>把<span>天宫</span>拆开学</h2>
+      <p>按公开参数用代码生成三舱「T」字构型：天和核心舱 + 问天 / 梦天实验舱，六套柔性太阳翼、两套机械臂、对接口与来访飞船。拖动旋转、点击部件看档案，再切到轨道与交会对接视图，把构型、轨道力学和 GNC 串成一条学习线。</p>
+      <div class="note">资料分级：A 官方参数 / B 公开近似 / C 科普示意 / D 动画模拟。未确认数值一律写「公开资料未确认」。本页是教育级参数化重构，不是官方工程模型，也不是实时遥测；几何全部由代码生成，不加载外部模型文件。「舱内透视」视图按公开分区事实搭建教学示意，机柜与通道为 C 级概念布置。</div>
+      <div class="facts">
+        <span>构型 <b>三舱 T 字</b></span><span>太阳翼 <b>6 组</b></span><span>轨道倾角 <b id="fInc">41.47°</b></span>
+        <span>周期 <b id="fPeriod">92.2 min</b></span><span>建模 <b>Three.js 本地</b></span>
+      </div>
+      <div class="legend">
+        <span><i style="background:#d9e2ec"></i>舱体</span><span><i style="background:#2b4a8f"></i>柔性太阳翼</span>
+        <span><i style="background:#4ecdc4"></i>对接口 / 机械臂</span><span><i style="background:#ffd45e"></i>来访飞船</span>
+      </div>
+    </div>
+    <div class="viewer" id="viewer">
+      <canvas id="stage"></canvas>
+      <div class="labels" id="labels"></div>
+      <div class="hud">
+        <span class="tl">SYS / CSS DIGITAL TWIN 01</span><span class="tr" id="hudMode">STRUCTURE</span>
+        <span class="bl">SCALE: 1 UNIT ≈ 1 m · EDUCATIONAL / NOT TO SCALE FOR ORBIT</span>
+        <span class="br">DRAG ROTATE · WHEEL ZOOM · CLICK PART</span>
+        <div class="dockbox" id="dockBox">V-BAR APPROACH<br>距离 <b id="dockDist">--</b> m<br>相对速度 <b id="dockVel">--</b> m/s<br>状态 <b id="dockState">待命</b></div>
+        <div class="interiorbox" id="interiorBox">X-RAY / CABIN SCHEMATIC<br>当前分区 <b id="ibZone">--</b><br>轴向位置 <b id="ibPos">--</b><br>口径 <b>C 级科普示意 · 非工程图纸</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn primary" id="resetBtn">复位视角</button>
+    <div class="sep"></div>
+    <label>建造阶段 <select id="stageSel">
+      <option value="0">2021 · 天和单舱</option>
+      <option value="1">2022-07 · 问天到位</option>
+      <option value="2">2022-10 · 梦天到位</option>
+      <option value="3" selected>2022-11 · T 字 + 飞船</option>
+    </select></label>
+    <label>爆炸图 <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
+    <span class="muted" id="explodeTxt" style="font-size:11.5px;color:var(--mut)">0%</span>
+    <div class="sep"></div>
+    <label><input type="checkbox" id="sunTrack"> 太阳翼对日</label>
+    <label><input type="checkbox" id="labelOn" checked> 部件标注</label>
+    <label><input type="checkbox" id="spinOn"> 自动旋转</label>
+    <button class="btn warn" id="dockPlay" style="display:none">▶ 播放接近</button>
+    <span id="insideCtl">
+      <label>舱段 <select id="insideZone"><option value="0">天和核心舱</option><option value="1">问天实验舱</option><option value="2">梦天实验舱</option></select></label>
+      <label>舱内漫游 <input type="range" id="insidePos" min="0" max="14" step="0.1" value="4"></label>
+      <span class="muted" id="insideTxt" style="font-size:11.5px">大柱段 · 生活工作区 · C 级示意</span>
+    </span>
+  </div>
+
+  <div class="content">
+    <aside class="panel">
+      <h3>结构树 <small>PART TREE</small></h3>
+      <ul class="tree" id="tree"></ul>
+    </aside>
+    <section class="panel info" id="info"></section>
+    <aside class="panel telemetry">
+      <h3>教学遥测 <small>NOT LIVE TELEMETRY</small></h3>
+      <div class="metric"><span>当前构型</span><b id="mStage">T 字 + 飞船</b></div>
+      <div class="metric"><span>舱段 / 来访飞行器</span><b id="mCount">3 + 2</b></div>
+      <div class="metric"><span>太阳翼总面积</span><b>≈686 m² (B)</b></div>
+      <div class="metric"><span>轨道高度</span><b id="mAlt">-- km</b></div>
+      <div class="metric"><span>轨道倾角</span><b id="mInc">-- °</b></div>
+      <div class="metric"><span>平均运动</span><b id="mMm">-- rev/day</b></div>
+      <div class="metric"><span>周期 / 速度</span><b id="mT">-- / --</b></div>
+      <div class="metric"><span>每日绕地</span><b id="mOrbits">-- 圈</b></div>
+      <p style="font-size:11px;color:var(--mut);margin-top:10px">轨道量由内嵌公开 TLE 快照解析；其余为演示值。所有状态均为教学模拟，不代表任何航天机构发布。</p>
+    </aside>
+  </div>
+
+  <section class="block" id="timelineSec">
+    <div class="sec-head"><h3>在轨建造历程</h3><span>点击节点切换 3D 构型 · A 级公开任务节点 / D 级演示动画</span></div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section class="block" id="orbitSec">
+    <div class="sec-head"><h3>轨道力学实验</h3><span>用真实 TLE 反推 → 再用二体公式自己算一遍</span></div>
+    <div class="calc">
+      <div class="card">
+        <h4>① 公开 TLE 快照（NORAD 48274 · CSS TIANHE）</h4>
+        <pre id="tleBox">CSS (TIANHE)
+1 48274U 21035A   26311.97743712  .00026417  00000+0  30217-3 0  9994
+2 48274  41.4675 168.2873 0004580 274.6265  85.4051 15.61532410315626</pre>
+        <p style="margin-top:9px">来源：CelesTrak GP 数据（历元 2026 年第 311 日）。第 2 行第 9–16 列 = 倾角，第 53–63 列 = 平均运动（rev/day），偏心率用第 27–33 列隐含小数点。</p>
+        <div class="formula" style="margin-top:10px">
+          <code>n = 2π·mm / 86400</code><br>
+          <code>T = 86400 / mm</code><br>
+          <code>a = (μ / n²)<sup>1/3</sup></code><br>
+          <code>v = √(μ / a)</code><br>
+          μ = 398600.4418 km³/s² · R<sub>E</sub> = 6378.137 km
+        </div>
+      </div>
+      <div class="card">
+        <h4>② 自己改高度，看周期怎么变</h4>
+        <label style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mut);margin:8px 0 4px">轨道高度 <input type="range" id="altSlider" min="330" max="450" step="1" value="383" style="flex:1;accent-color:var(--cyan)"><b id="altVal" style="color:var(--gold);min-width:52px">383 km</b></label>
+        <div class="formula"><code>T = 2π√((R+h)³/μ)</code> · <code>v = √(μ/(R+h))</code></div>
+        <table style="margin-top:10px">
+          <tr><th>量</th><th>TLE 反推</th><th>二体公式（滑杆）</th></tr>
+          <tr><td>半长轴 a</td><td id="cA1">--</td><td id="cA2">--</td></tr>
+          <tr><td>高度 h</td><td id="cH1">--</td><td id="cH2">--</td></tr>
+          <tr><td>周期 T</td><td id="cT1">--</td><td id="cT2">--</td></tr>
+          <tr><td>速度 v</td><td id="cV1">--</td><td id="cV2">--</td></tr>
+          <tr><td>每日圈数</td><td id="cO1">--</td><td id="cO2">--</td></tr>
+        </table>
+        <p style="margin-top:9px">两组数不完全相等很正常：TLE 是 SGP4 用的平均根数，真实轨道受 J2 地球扁率、大气阻力与定期轨道抬升影响；这里只做二体近似。空间站约 92 分钟绕地一圈，一天约 15.6 圈 —— 乘组一天能看到十几次日出。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="dockSec">
+    <div class="sec-head"><h3>交会对接 · 相对运动入门</h3><span>参考 JAR-Above-Tiangong 的 C-W / GNC 思路 · D 级动画演示</span></div>
+    <div class="grid g3">
+      <div class="card"><h4>① 为什么不能「直接加速追上去」</h4><p>低轨上加速会抬高轨道、反而变慢。交会靠的是在 LVLH（当地垂线 / 当地水平）坐标系里做小推力相对机动：先调相位，再分阶段接近，最后沿对接轴以厘米–分米每秒量级的相对速度靠拢。</p></div>
+      <div class="card"><h4>② C-W（Hill）线性化方程</h4><pre>x¨ − 2n·y˙ − 3n²·x = Fx/m
+y¨ + 2n·x˙        = Fy/m
+z¨ + n²·z         = Fz/m</pre><p>x 径向、y 沿迹（V-bar）、z 轨道法向；n 为轨道角速度。它把「两航天器相对漂移」变成可解的线性系统，是交会制导的经典起点。</p></div>
+      <div class="card"><h4>③ 接近走廊与阶段</h4><p>远程导引 → 自主导航（相对 GPS / 激光雷达 / 光学）→ 接近段 → 平移靠拢 → 接触捕获 → 刚性锁定。V-bar 沿速度方向接近，R-bar 沿地心径向接近；对接口有捕获包络与碰撞速度上限，本页动画只表达概念关系。</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="specSec">
+    <div class="sec-head"><h3>公开参数速查</h3><span>A 官方参数 / B 公开近似；「公开资料未确认」的项目不填数字</span></div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <tr><th>项目</th><th>公开数值</th><th>级别</th><th>说明</th></tr>
+        <tr><td>天和核心舱</td><td><b>约 16.6 m × Ø4.2 m</b></td><td>A</td><td>2021-04-29 由长征五号 B 发射；节点舱 + 小柱段 + 大柱段 + 资源舱</td></tr>
+        <tr><td>问天 / 梦天实验舱</td><td><b>各约 17.9 m × Ø4.2 m</b></td><td>A</td><td>分别在 2022-07-24 / 2022-10-31 发射，转位后位于节点舱两侧</td></tr>
+        <tr><td>T 字基本构型</td><td><b>2022-11-03 建成</b></td><td>A</td><td>三舱 + 神舟 / 天舟来访飞船的常态组合体</td></tr>
+        <tr><td>柔性太阳翼</td><td><b>6 翼；核心舱 2×67 m²、实验舱 4×138 m²</b></td><td>A</td><td>总面积约 686 m² 为<b>推算值（B）</b>，非官方公布数字</td></tr>
+        <tr><td>机械臂</td><td><b>大臂约 10.2 m / 小臂约 5 m，各 7 自由度</b></td><td>A</td><td>大臂可舱外爬行，大小臂可级联（级联表述为 B）</td></tr>
+        <tr><td>对接口</td><td><b>前向 / 后向 / 径向 3 个对接口 + 2 个侧向停泊口</b></td><td>A</td><td>公开资料表述；对接机构内部尺寸为公开资料未确认</td></tr>
+        <tr><td>轨道</td><td><b>约 340–450 km · 倾角约 41.5° · 周期约 92 min</b></td><td>A</td><td>本页 TLE 快照反推约 383 km / 41.47° / 92.2 min</td></tr>
+        <tr><td>乘组</td><td><b>3 人常态驻留，轮换期短期 6 人</b></td><td>B</td><td>发电功率、机柜数量、遥测数据等一律不填</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="interiorSec">
+    <div class="sec-head"><h3>舱内能还原到什么程度</h3><span>「舱内透视」视图 · 公开事实 / C 级示意 / 公开资料未确认 三层口径</span></div>
+    <div class="grid g3">
+      <div class="card"><h4>① 按公开事实还原（A / B）</h4><p>天和由节点舱 + 小柱段 + 大柱段 + 资源舱组成，大柱段是主要生活工作区；核心舱设 3 个睡眠区、1 个卫生区，配餐饮、锻炼与工作台；问天工作舱同样有 3 睡眠区 + 1 卫生区并兼主气闸；节点舱集 3 对接口 + 2 侧向停泊口。这些分区与功能来自官方与公开常见表述，模型按真实舱段长度、直径和轴向关系布置。</p></div>
+      <div class="card"><h4>② 按科普示意布置（C）</h4><p>四面设备机柜、中央通道、灯带与扶手、睡眠铺位、卫生隔间、跑台、餐桌、气闸舱内舱门、实验机柜阵列。它们表达「四周是机柜 / 中间走人」的舱内空间逻辑，数量、编号、尺寸、颜色与相对位置全属概念化重构，一律不填真实值。</p></div>
+      <div class="card"><h4>③ 公开资料未确认</h4><p>精确舱内工程图纸、机柜编号与数量、设备型号、管路与线缆走向、舱门内部尺寸、配电与遥测数据。参考项目 <a href="https://github.com/Jegozhou/tiangong-digital-twin/blob/main/docs/RESEARCH.md" target="_blank" rel="noopener">docs/RESEARCH.md</a> 也把「舱内布局、实验机柜数量与编号、睡眠/卫生设施具体位置」列为明确未知项，不作推测。</p></div>
+    </div>
+    <div class="level-note">结论：工程级 1:1 舱内复原缺少公开依据，公开渠道给到的是分区与功能，不是图纸。本页新增的可漫游「舱内透视」= 半透明舱壁 + 按真实舱段尺度搭的概念化内部，与 tiangong-digital-twin 的 X-Ray / A–D 分级同一口径：能用来建立空间直觉、讲清「人怎么在舱里生活和工作」，不作为舱内布局依据。想再往上走，等更完整的官方舱内全景/图纸，或明确把它当科幻布景。</div>
+  </section>
+
+  <section class="block" id="quizSec">
+    <div class="sec-head"><h3>学习自测 · 6 题</h3><span>答完即出解析，本机记录最高分（localStorage）</span></div>
+    <div class="score" id="score">当前：<b id="scoreNow">0</b> / 6 · 历史最高：<b id="scoreBest">0</b> / 6 <button class="btn" id="quizReset" style="margin-left:8px">重做</button></div>
+    <div id="quizList"></div>
+  </section>
+
+  <section class="block" id="srcSec">
+    <div class="sec-head"><h3>公开渠道参考</h3><span>本页为独立实现，只参考公开信息与结构分解思路，未复制任何仓库源码或模型资源</span></div>
+    <div class="src">
+      <a href="https://github.com/Jegozhou/tiangong-digital-twin" target="_blank" rel="noopener">Jegozhou / tiangong-digital-twin<small>2026-10 公开的「天宫 · 中国空间站数字孪生与结构探索系统」：程序化三舱 T 字构型、六套柔性太阳翼、两级拆解、A–D 真实性分级与 docs/RESEARCH.md 资料依据。本页的分级口径、部件拆解与 X-Ray 舱内透视思路参考它。</small></a>
+      <a href="https://github.com/jackylawck/JAR-Above-Tiangong" target="_blank" rel="noopener">jackylawck / JAR-Above-Tiangong（MIT）<small>2026-08 起公开的 Web 6-DoF 交会对接模拟器：Clohessy-Wiltshire 相对运动、MEKF 姿态估计、RCS 速率限幅与 HUD。本页「交会对接」板块参考其教学框架。</small></a>
+      <a href="https://www.cmse.gov.cn/" target="_blank" rel="noopener">中国载人航天工程网 CMSE<small>空间站建造任务节点、舱段尺寸、太阳翼与机械臂参数的官方总体来源。</small></a>
+      <a href="https://www.cnsa.gov.cn/n6758823/n6758838/c10087703/content.html" target="_blank" rel="noopener">CNSA · 空间站总体构型专题<small>三舱构型与对接口/停泊口配置的公开表述。</small></a>
+      <a href="https://www.cmse.gov.cn/xwzx/202211/t20221107_51357.html" target="_blank" rel="noopener">CMSE · 柔性太阳翼介绍<small>双翼面积与实验舱转位、T 字构型建成时间的公开报道。</small></a>
+      <a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=48274&amp;FORMAT=tle" target="_blank" rel="noopener">CelesTrak · NORAD 48274 GP/TLE<small>本页内嵌 TLE 的公开来源，用于解析倾角、平均运动、偏心率并反推周期/高度/速度。</small></a>
+      <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js（本地运行时）<small>本页使用工作台自带的 three.min.js（r128），零外链、file:// 可直接打开。</small></a>
+      <a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noopener">satellite.js / SGP4<small>进阶：把 TLE 换成 SGP4 传播，算真实某时某刻的星下点与过境窗口。</small></a>
+      <a href="https://science.nasa.gov/3d-resources/" target="_blank" rel="noopener">NASA 3D Resources<small>扩展练习：公开航天器模型资源，用于对照参数化建模与贴图建模的差异。</small></a>
+    </div>
+  </section>
+
+  <footer>
+    纯前端 · 零外部运行时依赖 · 数据全部留在本机 localStorage。场景中的地球、星空、舱体、太阳翼、机械臂与飞船均由代码程序化生成，尺寸为公开参数取整，轨道与对接动画为科普示意；舱内透视中的机柜、通道与生活设施为 C 级概念布置。<br>
+    致每一个没走原路、却没放下仰望的人。—— 「星辰大海 · 航天与天文」子系统 · 集成入口位于主站「天宫 3D」与 Lab 产品库。
+  </footer>
+</div>
+
+<script src="../../lib/three/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var T = window.THREE;
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s, root){ return Array.prototype.slice.call((root||document).querySelectorAll(s)); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+if(!T){
+  $("#viewer").innerHTML = "<div style='padding:60px 20px;color:#ffd45e;text-align:center'>Three.js 本地资源未加载。请从工作台根目录打开本页，或检查 lib/three 资源是否完整。</div>";
+  return;
+}
+
+/* ------------------------------------------------------------------ 数据层 */
+var MU = 398600.4418, RE = 6378.137;
+var TLE = [
+  "CSS (TIANHE)",
+  "1 48274U 21035A   26311.97743712  .00026417  00000+0  30217-3 0  9994",
+  "2 48274  41.4675 168.2873 0004580 274.6265  85.4051 15.61532410315626"
+];
+function parseTLE(){
+  var l2 = TLE[2];
+  var inc = parseFloat(l2.slice(8,16));
+  var ecc = parseFloat("0." + l2.slice(26,33).trim());
+  var mm  = parseFloat(l2.slice(52,63));
+  var n = 2*Math.PI*mm/86400;
+  var a = Math.pow(MU/(n*n), 1/3);
+  return { inc:inc, ecc:ecc, mm:mm, n:n, a:a, h:a-RE, T:86400/mm, v:Math.sqrt(MU/a) };
+}
+var TL = parseTLE();
+
+var PARTS = [
+  {id:"tianhe",cat:"舱段",n:"天和核心舱",en:"Tianhe Core Module",lvl:"A",
+   spec:"约 16.6 m × Ø4.2 m；节点舱 + 小柱段 + 大柱段 + 资源舱",
+   role:"全站的控制与管理中枢，提供乘组居住、姿态与轨道控制、并网供电与生保。",
+   why:"先发一个核心舱，后续实验舱才能以它为中心对接、转位，逐步扩展成 T 字构型。",
+   src:"CMSE / CNSA 官方公开参数"},
+  {id:"node",cat:"舱段",n:"节点舱",en:"Node Module / Docking Hub",lvl:"A",
+   spec:"前向 / 后向 / 径向 3 个对接口 + 2 个侧向停泊口（公开表述）",
+   role:"来访飞船对接与实验舱停泊的枢纽，也是出舱活动的气闸通道。",
+   why:"把 5 个接口集中在一个球形舱上，等于给整站留了可扩展的「插槽」。",
+   src:"CMSE / CNSA 空间站总体构型专题"},
+  {id:"wentian",cat:"舱段",n:"问天实验舱",en:"Wentian Lab Module",lvl:"A",
+   spec:"约 17.9 m × Ø4.2 m；2 翼，单翼约 138 m²",
+   role:"生物 / 材料等科学实验、乘组备份生活区，配气闸舱与小机械臂。",
+   why:"2022-07-24 发射、07-25 前向对接、09-30 转位到侧向停泊口，是 T 字横杠的第一半。",
+   src:"CMSE 官方公开参数"},
+  {id:"mengtian",cat:"舱段",n:"梦天实验舱",en:"Mengtian Lab Module",lvl:"A",
+   spec:"约 17.9 m × Ø4.2 m；2 翼，单翼约 138 m²",
+   role:"微重力科学实验与货物气闸舱，支持舱外载荷自动进出。",
+   why:"2022-10-31 发射、11-03 转位完成，三舱 T 字基本构型由此建成。",
+   src:"CMSE 官方公开参数"},
+  {id:"solar",cat:"能源",n:"柔性太阳翼 × 6",en:"Flexible Solar Arrays",lvl:"A",
+   spec:"天和 2 × 约 67 m²；问天 / 梦天各 2 × 约 138 m²（总面积约 686 m² 为 B 级推算）",
+   role:"把太阳能转为电能，通过并网供电分配给三舱；可绕根部机构对日定向。",
+   why:"面积越大发电越多，但展开机构、指向控制与结构振动也越复杂——这是典型的工程取舍。",
+   src:"CMSE 柔性太阳翼介绍"},
+  {id:"armbig",cat:"机构",n:"大机械臂",en:"Main Robotic Arm",lvl:"A",
+   spec:"约 10.2 m · 7 自由度 · 最大承载约 25 t",
+   role:"舱外搬运、辅助转位、巡检与航天员出舱支持，可在舱外「爬行」。",
+   why:"实验舱转位这类动作需要大跨度、可重定位的操作臂，人形自由度让末端能绕开障碍。",
+   src:"CMSE / CASC 公开参数"},
+  {id:"armsmall",cat:"机构",n:"小机械臂",en:"Small Robotic Arm",lvl:"A",
+   spec:"约 5 m · 7 自由度 · 承载约 3 t；可与大臂级联（级联表述 B）",
+   role:"精细操作与载荷安装，弥补大臂末端精度与可达性的不足。",
+   why:"大小臂组合形成约 15 m 级组合臂，是「粗定位 + 精操作」的分工。",
+   src:"CMSE / CASC 公开参数"},
+  {id:"shenzhou",cat:"来访飞行器",n:"神舟载人飞船",en:"Shenzhou",lvl:"B",
+   spec:"三舱构型（轨道舱 / 返回舱 / 推进舱）；本模型外形与尺寸为公开影像近似",
+   role:"乘组往返与应急救生，通常对接前向或径向对接口。",
+   why:"交会对接是载人任务最关键的动力学环节：接近速度、对准精度与逃逸预案缺一不可。",
+   src:"公开影像近似 · B 级"},
+  {id:"tianzhou",cat:"来访飞行器",n:"天舟货运飞船",en:"Tianzhou",lvl:"B",
+   spec:"货物舱 + 推进舱；本模型外形与尺寸为公开影像近似",
+   role:"上行补给、推进剂补加与废弃物下行，常对接后向口。",
+   why:"货运飞船还承担组合体轨道抬升的推进任务，是长期驻留的物流与动力后盾。",
+   src:"公开影像近似 · B 级"},
+  {id:"dockport",cat:"对接",n:"对接 / 停泊口",en:"Docking & Berthing Ports",lvl:"A",
+   spec:"3 对接口 + 2 侧向停泊口；对接机构内部尺寸为公开资料未确认",
+   role:"实现两航天器的捕获、缓冲、拉紧与刚性密封连接。",
+   why:"对接口数量决定组合体扩展上限；内部缓冲与锁紧机构是交会成功后的最后一道关。",
+   src:"CMSE / CNSA 公开表述"},
+  {id:"radiator",cat:"热控",n:"辐射散热器",en:"Radiators",lvl:"C",
+   spec:"本模型板面尺寸与位置为科普示意；散热能力为公开资料未确认",
+   role:"把舱内设备与乘组产生的废热以红外辐射形式排到深空。",
+   why:"真空里没有对流，只能靠辐射与热管回路搬运热量——面积、朝向与太阳规避都重要。",
+   src:"科普示意 · C 级"},
+  {id:"life",cat:"生保",n:"环控生保与电推进",en:"ECLSS & Electric Propulsion",lvl:"B",
+   spec:"再生生保、霍尔电推进为公开表述；功率 / 循环率 / 推力为公开资料未确认",
+   role:"水氧循环与大气环境维持；电推进用于轨道维持与抬升，节省推进剂。",
+   why:"长期驻留的瓶颈不是「能不能上去」，而是「消耗品能不能循环、轨道能不能低成本维持」。",
+   src:"公开报道 · B 级"},
+  {id:"cabin_life",cat:"舱内 · 示意",n:"大柱段 · 生活工作区",en:"Habitable Work Section",lvl:"B",
+   spec:"按真实舱段长度与直径布置；睡眠区 3 个、卫生区 1 个、餐饮 / 锻炼 / 工作台为公开常见表述（B）；具体分区为公开资料未确认",
+   role:"乘组长期驻留的主要活动空间：休息、进食、锻炼、工作与舱内实验。",
+   why:"把生活区放在直径最大的大柱段，是密封容积与人因工程的直接结果；失重下四面都是可用面，所以机柜沿四壁布置、中间留通道。",
+   src:"CMSE 公开表述 + 科普示意（C）"},
+  {id:"cabin_rack",cat:"舱内 · 示意",n:"四面设备机柜阵列",en:"Equipment Rack Array",lvl:"C",
+   spec:"机柜数量、编号、尺寸、载荷类型均为公开资料未确认；本模型仅表达四面安装 + 中央通道的空间逻辑",
+   role:"容纳实验载荷、储物、配电与生保设备，舱壁四周均可安装。",
+   why:"失重没有地板 / 天花板之分，四个方向都能装设备；留出中间通道供人飘行与搬运。",
+   src:"公开舱内影像的常见形态 · C 级概念布置"},
+  {id:"cabin_sleep",cat:"舱内 · 示意",n:"睡眠区 ×3 / 卫生区 ×1",en:"Sleep Quarters & Hygiene",lvl:"B",
+   spec:"数量来自公开常见表述（B）；铺位形状、帘幕与具体位置为 C 级示意",
+   role:"乘组睡眠、私密空间与个人卫生；问天工作舱另有 3 睡眠区 + 1 卫生区，支撑轮换期 6 人短期驻留。",
+   why:"长期驻留必须保证睡眠隐私与卫生隔离；轮换期两舱泊位叠加才够 6 人同时使用。",
+   src:"公开常见表述（B）+ 科普示意（C）"},
+  {id:"cabin_galley",cat:"舱内 · 示意",n:"就餐 / 锻炼 / 工作台",en:"Galley, Exercise & Workstation",lvl:"C",
+   spec:"设施存在为公开表述；跑台、自行车、桌板与屏幕的形状和位置为 C 级示意，设备型号为公开资料未确认",
+   role:"进餐、对抗骨质与肌肉流失的日常锻炼、舱内操作与实验监控。",
+   why:"失重环境下每天必须强制锻炼，锻炼设备与工作台是长期驻留的刚需，不是舒适选配。",
+   src:"公开表述 + 科普示意（C）"},
+  {id:"cabin_eclss",cat:"舱内 · 示意",n:"环控生保机柜与风道",en:"ECLSS Racks & Ducts",lvl:"C",
+   spec:"再生生保为公开表述；机柜、风道与管路的形状和走向为 C 级示意，循环率 / 功率为公开资料未确认",
+   role:"维持舱压、温湿度、气体成分与水氧循环，靠风机强制通风避免局部二氧化碳积聚。",
+   why:"失重没有自然对流，若不强制通风，呼出的 CO₂ 会在头部附近形成气团——风道比窗户重要得多。",
+   src:"公开表述 + 科普示意（C）"},
+  {id:"cabin_airlock",cat:"舱内 · 示意",n:"问天气闸舱（主气闸）",en:"Wentian Airlock",lvl:"B",
+   spec:"问天兼主气闸为公开表述（A）；气闸舱内部尺寸、舱门结构与设备布局为公开资料未确认，本模型为 C 级示意",
+   role:"航天员出舱活动的泄压 / 复压通道与舱外服准备空间。",
+   why:"气闸把一次泄压限制在小容积内，避免整站大气被放掉；问天转位后成为主出舱口，节点舱保留备份。",
+   src:"CMSE 公开表述 + 科普示意（C）"},
+  {id:"cabin_node",cat:"舱内 · 示意",n:"节点舱 · 通道与舱门",en:"Node Hub & Hatches",lvl:"B",
+   spec:"3 对接口 + 2 侧向停泊口为 A 级公开表述；通道直径、舱门内部尺寸为公开资料未确认",
+   role:"连接前向 / 径向 / 侧向 / 后向通道，是人员与货物在三舱之间通行的枢纽。",
+   why:"把 5 个接口集中在一个球形舱上，舱内自然形成十字路口；每个口都需舱门实现气密隔离。",
+   src:"CMSE / CNSA 公开表述 + 科普示意（C）"}
+];
+var PART_BY_ID = {};
+PARTS.forEach(function(p){ PART_BY_ID[p.id] = p; });
+
+var STAGES = [
+  {yr:"2021-04-29",t:"天和入轨",d:"长征五号 B 发射核心舱，单舱阶段开始",stage:0},
+  {yr:"2022-07-24",t:"问天发射",d:"实验舱 I 入轨，次日与核心舱前向对接",stage:1},
+  {yr:"2022-09-30",t:"问天转位",d:"转位到节点舱侧向停泊口，T 字横杠成形一半",stage:1},
+  {yr:"2022-10-31",t:"梦天发射",d:"实验舱 II 入轨并实施对接",stage:2},
+  {yr:"2022-11-03",t:"T 字构型",d:"梦天转位完成，三舱基本构型建成",stage:2},
+  {yr:"2022-11 起",t:"常态运营",d:"神舟 / 天舟来访，乘组轮换与补给常态化",stage:3}
+];
+var STAGE_NAMES = ["2021 · 天和单舱","2022-07 · 问天到位","2022-10 · 梦天到位","2022-11 · T 字 + 飞船"];
+
+var QUIZ = [
+  {q:"中国空间站三舱基本构型的形状是？",o:["一字形直线串联","T 字形（核心舱 + 两侧实验舱）","田字形四舱环","Y 字形三向对称"],a:1,
+   e:"天和沿轴向，问天 / 梦天转位后停在节点舱两侧并与核心舱垂直，构成「T」字。2022-11-03 建成。"},
+  {q:"按公开资料，整站柔性太阳翼共有几组？",o:["2 组","4 组","6 组","8 组"],a:2,
+   e:"天和 2 翼（单翼约 67 m²）+ 问天、梦天各 2 翼（单翼约 138 m²）= 6 组；总面积约 686 m² 是推算值，不是官方数字。"},
+  {q:"近地圆轨道高度升高时，轨道周期与速度怎么变？",o:["周期变长、速度变小","周期变短、速度变大","两者都变大","两者都不变"],a:0,
+   e:"T = 2π√(a³/μ)：a 增大 → 周期变长；v = √(μ/a)：a 增大 → 速度变小。这正是「加速反而跑到更高更慢的轨道」的直观来源。"},
+  {q:"本页 TLE 快照给出的轨道倾角约为？",o:["23.5°","41.5°","51.6°","98°"],a:1,
+   e:"第 2 行第 9–16 列为 41.4675°，约 41.5°。作为对照，ISS 约 51.6°，太阳同步轨道约 98°。"},
+  {q:"C-W（Hill）方程描述的是？",o:["火箭发动机燃烧室内流场","两航天器在 LVLH 系中的线性化相对运动","地球大气密度模型","太阳翼结构振动模态"],a:1,
+   e:"Clohessy-Wiltshire 方程把近距离相对运动线性化（x 径向 / y 沿迹 / z 法向），是交会对接制导的经典出发点。"},
+  {q:"沿飞行速度方向接近空间站的对接轴通常称为？",o:["V-bar","R-bar","H-bar","Z-bar"],a:0,
+   e:"V-bar = Velocity bar（沿迹方向），R-bar = Radial bar（径向）。两种接近走廊的相对动力学特性不同。"}
+];
+
+/* ------------------------------------------------------------------ 状态 */
+var state = {
+  mode:"structure", stage:3, explode:0, sunTrack:false, labels:true, spin:false,
+  dockPlaying:false, dockT:0, orbitT:0, selected:"tianhe", insideZone:0, insidePos:4,
+  theta:0.92, phi:1.16, radius:62, target:new T.Vector3(0,0,0)
+};
+var VIEW_PRESET = {
+  structure:{theta:0.92,phi:1.16,radius:62,target:[0,0,0]},
+  orbit:{theta:0.62,phi:1.05,radius:98,target:[0,0,0]},
+  dock:{theta:1.28,phi:1.24,radius:56,target:[8,0,0]},
+  interior:{theta:1.55,phi:1.35,radius:1.35,target:[-3,0,0]}
+};
+
+/* ------------------------------------------------------------------ 3D 场景 */
+var canvas = $("#stage");
+var renderer = new T.WebGLRenderer({canvas:canvas, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+var scene = new T.Scene();
+scene.background = new T.Color(0x04070e);
+var camera = new T.PerspectiveCamera(45, 1, 0.1, 5000);
+var raycaster = new T.Raycaster(), mouse = new T.Vector2();
+var pickables = [], wings = [], labelDefs = [], labelEls = {};
+var groups = {}, basePos = {}, explodeVec = {};
+
+scene.add(new T.AmbientLight(0x50647e, 0.95));
+var sunLight = new T.DirectionalLight(0xfff0cf, 1.7); sunLight.position.set(60,42,30); scene.add(sunLight);
+var fillLight = new T.PointLight(0x4ecdc4, 0.55, 400); fillLight.position.set(-50,-20,-40); scene.add(fillLight);
+
+function mkMat(color, emissive, shiny){
+  return new T.MeshPhongMaterial({color:color, emissive:emissive||0x000000, specular:0x33506a, shininess:shiny==null?38:shiny});
+}
+var M = {
+  hull:mkMat(0xd9e2ec,0x101820,50), hull2:mkMat(0xb9c6d5,0x0c141c,45), node:mkMat(0xe6edf5,0x15202c,55),
+  gold:mkMat(0xd9b671,0x2a1c05,42), dark:mkMat(0x39485c,0x080d14,30),
+  panel:mkMat(0x213f86,0x081638,70), panelEdge:mkMat(0x8aa8e6,0x182a4a,60),
+  cyan:mkMat(0x4ecdc4,0x0b2a2a,60), goldBright:mkMat(0xffd45e,0x3a2a00,55),
+  red:mkMat(0xff7a72,0x2a0b0a,45), white:mkMat(0xf2f6fb,0x111820,60)
+};
+function panelTexture(){
+  var c=document.createElement("canvas"); c.width=256; c.height=96;
+  var x=c.getContext("2d");
+  x.fillStyle="#1b3477"; x.fillRect(0,0,256,96);
+  x.strokeStyle="rgba(150,190,255,.55)"; x.lineWidth=1;
+  for(var i=0;i<=16;i++){ var px=i*16; x.beginPath(); x.moveTo(px,0); x.lineTo(px,96); x.stroke(); }
+  for(var j=0;j<=4;j++){ var py=j*24; x.beginPath(); x.moveTo(0,py); x.lineTo(256,py); x.stroke(); }
+  x.fillStyle="rgba(255,255,255,.07)"; x.fillRect(0,0,256,24);
+  var t=new T.CanvasTexture(c); return t;
+}
+var PANEL_TEX = panelTexture();
+var PANEL_MAT = new T.MeshPhongMaterial({map:PANEL_TEX, color:0xffffff, emissive:0x0b1638, specular:0x5577bb, shininess:80, side:T.DoubleSide});
+
+function addMesh(g, geo, mat, pos, rot, partId){
+  var m = new T.Mesh(geo, mat);
+  if(pos) m.position.set(pos[0],pos[1],pos[2]);
+  if(rot) m.rotation.set(rot[0],rot[1],rot[2]);
+  if(partId){ m.userData.partId = partId; pickables.push(m); }
+  g.add(m); return m;
+}
+function cylX(g, r, len, mat, x, y, z, partId){
+  return addMesh(g, new T.CylinderGeometry(r,r,len,24), mat, [x,y,z], [0,0,Math.PI/2], partId);
+}
+function cylZ(g, r, len, mat, x, y, z, partId){
+  return addMesh(g, new T.CylinderGeometry(r,r,len,24), mat, [x,y,z], [Math.PI/2,0,0], partId);
+}
+function box(g, w,h,d, mat, x,y,z, rot, partId){
+  return addMesh(g, new T.BoxGeometry(w,h,d), mat, [x,y,z], rot||null, partId);
+}
+function ring(g, r, tube, mat, x,y,z, rot, partId){
+  return addMesh(g, new T.TorusGeometry(r,tube,10,28), mat, [x,y,z], rot||null, partId);
+}
+function registerGroup(id, g, minStage, vec){
+  groups[id] = g; basePos[id] = g.position.clone(); explodeVec[id] = vec || new T.Vector3();
+  g.userData.minStage = minStage;
+  return g;
+}
+
+/* 太阳翼：桅杆 + 可转动翼组；dir 为伸展方向单位向量，pivot 在舱壁 */
+function makeWing(parent, opts){
+  var g = new T.Group();
+  g.position.set(opts.px,opts.py,opts.pz);
+  parent.add(g);
+  var along = opts.along;                       // 0 = 沿 Z 伸出，1 = 沿 X 伸出
+  var sign = opts.sign, len = opts.len, wid = opts.wid;
+  var mastLen = 2.6;
+  if(along === 0){
+    box(g, .22,mastLen,.22, M.panelEdge, 0,0,sign*mastLen/2, null, "solar");
+    for(var k=0;k<2;k++){
+      var zc = sign*(mastLen + k*(len/2) + len/4);
+      box(g, .12,wid,len/2-0.25, PANEL_MAT, 0,0,zc, null, "solar");
+      box(g, .16,.18,len/2-0.25, M.panelEdge, 0,wid/2,zc, null, "solar");
+      box(g, .16,.18,len/2-0.25, M.panelEdge, 0,-wid/2,zc, null, "solar");
+    }
+  } else {
+    box(g, mastLen,.22,.22, M.panelEdge, sign*mastLen/2,0,0, null, "solar");
+    for(var k2=0;k2<2;k2++){
+      var xc = sign*(mastLen + k2*(len/2) + len/4);
+      box(g, len/2-0.25,wid,.12, PANEL_MAT, xc,0,0, null, "solar");
+      box(g, len/2-0.25,.18,.16, M.panelEdge, xc,wid/2,0, null, "solar");
+      box(g, len/2-0.25,.18,.16, M.panelEdge, xc,-wid/2,0, null, "solar");
+    }
+  }
+  // 根部驱动机构
+  addMesh(g, new T.CylinderGeometry(.42,.42,.7,14), M.gold, [0,0,0], along===0?[0,0,0]:[0,0,Math.PI/2], "solar");
+  g.userData.baseRot = g.rotation.z;
+  wings.push({g:g, sign:sign, along:along});
+  return g;
+}
+
+/* 机械臂：分段 + 关节球，示意 7 自由度（不逐关节仿真） */
+function makeArm(parent, opts){
+  var g = new T.Group(); parent.add(g);
+  g.position.set(opts.x,opts.y,opts.z);
+  var L = opts.len, seg = L/3;
+  addMesh(g, new T.SphereGeometry(.38,14,10), M.cyan, [0,0,0], null, opts.id);
+  var dir = opts.axis === "x" ? 1 : 0;
+  for(var i=0;i<3;i++){
+    var d = (i+.5)*seg;
+    if(dir) cylX(g, .2, seg-.25, i===1?M.white:M.hull2, d,0,0, opts.id);
+    else cylZ(g, .2, seg-.25, i===1?M.white:M.hull2, 0,0,d*opts.sign, opts.id);
+    addMesh(g, new T.SphereGeometry(.3,14,10), M.cyan, dir?[d+seg/2,0,0]:[0,0,(d+seg/2)*opts.sign], null, opts.id);
+  }
+  addMesh(g, new T.CylinderGeometry(.3,.3,.5,12), M.gold, dir?[L,0,0]:[0,0,L*opts.sign], dir?[0,0,Math.PI/2]:[Math.PI/2,0,0], opts.id);
+  return g;
+}
+
+/* 主站：三舱 T 字 + 六翼 + 两臂 + 来访飞船 + 细节 */
+var station = new T.Group(); scene.add(station);
+var gCore = new T.Group(), gWentian = new T.Group(), gMengtian = new T.Group(),
+    gShenzhou = new T.Group(), gTianzhou = new T.Group(), gArmSmall = new T.Group(),
+    gCoreWings = new T.Group(), gDetail = new T.Group();
+station.add(gCore,gWentian,gMengtian,gShenzhou,gTianzhou,gArmSmall,gCoreWings,gDetail);
+registerGroup("core",gCore,0,new T.Vector3(-1,0,0));
+registerGroup("wentian",gWentian,1,new T.Vector3(0,0,1));
+registerGroup("mengtian",gMengtian,2,new T.Vector3(0,0,-1));
+registerGroup("shenzhou",gShenzhou,3,new T.Vector3(1,0,0));
+registerGroup("tianzhou",gTianzhou,3,new T.Vector3(-1,0,0));
+registerGroup("armsmall",gArmSmall,1,new T.Vector3(0,0,1));
+registerGroup("corewings",gCoreWings,0,new T.Vector3(0,0,0));
+registerGroup("detail",gDetail,0,new T.Vector3(0,1,0));
+
+/* 天和核心舱：节点舱(前 +X) → 小柱段 → 大柱段 → 资源舱(后 -X)，总长约 16.6 m */
+addMesh(gCore, new T.SphereGeometry(2.1,26,18), M.node, [7.3,0,0], null, "node");
+cylX(gCore, 1.72, 3.0, M.hull2, 4.3,0,0, "tianhe");
+cylX(gCore, 2.1, 8.0, M.hull, -1.2,0,0, "tianhe");
+cylX(gCore, 1.62, 3.4, M.gold, -6.9,0,0, "tianhe");
+ring(gCore, 2.12, .1, M.gold, 2.8,0,0, [0,Math.PI/2,0], "tianhe");
+ring(gCore, 2.12, .1, M.gold, -5.2,0,0, [0,Math.PI/2,0], "tianhe");
+/* 前向 / 后向 / 径向对接口与停泊口 */
+ring(gCore, .78, .22, M.cyan, 9.3,0,0, [0,Math.PI/2,0], "dockport");
+addMesh(gCore, new T.CylinderGeometry(.62,.62,.5,18), M.dark, [9.05,0,0], [0,0,Math.PI/2], "dockport");
+ring(gCore, .78, .22, M.cyan, -8.75,0,0, [0,Math.PI/2,0], "dockport");
+ring(gCore, .78, .22, M.cyan, 7.3,-2.05,0, [Math.PI/2,0,0], "dockport");
+ring(gCore, .78, .18, M.cyan, 7.3,0,2.05, [0,0,0], "dockport");
+ring(gCore, .78, .18, M.cyan, 7.3,0,-2.05, [0,0,0], "dockport");
+/* 舷窗与舱门细节 */
+for(var w=0;w<4;w++){ addMesh(gCore, new T.SphereGeometry(.2,10,8), M.cyan, [-3+w*1.9,1.95,0], null, "tianhe"); }
+/* 核心舱太阳翼（沿 ±Z 伸出，每翼模型近似 12.4 m × 5.4 m） */
+makeWing(gCoreWings,{px:-5.4,py:0,pz:2.0,along:0,sign:1,len:12.4,wid:5.4});
+makeWing(gCoreWings,{px:-5.4,py:0,pz:-2.0,along:0,sign:-1,len:12.4,wid:5.4});
+/* 大机械臂、散热器、天线 */
+makeArm(gCore,{x:-1.0,y:2.2,z:1.4,len:10.2,axis:"x",id:"armbig"});
+box(gDetail, 4.2,.12,2.4, M.white, -3.2,0,-2.6, [0,0,.18], "radiator");
+box(gDetail, 4.2,.12,2.4, M.white, -3.2,0,2.6, [0,0,-.18], "radiator");
+addMesh(gDetail, new T.SphereGeometry(.5,14,10), M.gold, [2.2,2.4,0], null, "life");
+addMesh(gDetail, new T.CylinderGeometry(.05,.05,2.0,8), M.hull2, [2.2,3.3,0], null, "life");
+addMesh(gDetail, new T.SphereGeometry(.28,12,8), M.cyan, [2.2,4.3,0], null, "life");
+
+/* 实验舱：沿 ±Z 从节点舱侧向展开，各约 17.9 m */
+function makeLab(g, sign, partId, hasAirlock){
+  var cZ = function(r,len,mat,z,id){ return cylZ(g,r,len,mat,7.3,0,sign*z,id); };
+  cZ(2.1, 9.0, M.hull, 6.2, partId);
+  cZ(1.72, 3.2, M.hull2, 12.3, partId);
+  cZ(1.6, 5.2, M.gold, 16.5, partId);
+  ring(g, 2.12,.1, M.gold, 7.3,0,sign*1.7, [0,0,0], partId);
+  if(hasAirlock){
+    addMesh(g, new T.SphereGeometry(1.5,20,14), M.node, [7.3,0,sign*14.0], null, partId);
+    ring(g, .7,.18, M.cyan, 7.3,0,sign*15.3, [0,0,0], "dockport");
+  }
+  /* 每舱 2 组柔性太阳翼，沿 ±X 伸出（模型近似 15 m × 9.2 m） */
+  makeWing(g,{px:7.3+2.0,py:0,pz:sign*17.2,along:1,sign:1,len:15.0,wid:9.2});
+  makeWing(g,{px:7.3-2.0,py:0,pz:sign*17.2,along:1,sign:-1,len:15.0,wid:9.2});
+  /* 舱外载荷平台 */
+  box(g, 1.6,.14,2.6, M.white, 7.3,2.15,sign*8.4, null, partId);
+  for(var i=0;i<3;i++){ addMesh(g, new T.SphereGeometry(.16,10,8), M.cyan, [7.3,2.0,sign*(5+i*2.4)], null, partId); }
+}
+makeLab(gWentian, 1, "wentian", true);
+makeLab(gMengtian, -1, "mengtian", true);
+makeArm(gArmSmall,{x:7.3,y:2.1,z:10.5,len:5.0,axis:"z",sign:1,id:"armsmall"});
+
+/* 神舟（前向 +X）与天舟（后向 -X）：公开影像近似，B 级 */
+function makeShip(g, base, dir, partId, withCones){
+  var p = function(v){ return base + dir*v; };
+  cylX(g, 1.55, 2.6, M.goldBright, p(1.4),0,0, partId);       // 轨道舱 / 货物舱
+  cylX(g, 1.75, 2.4, M.white, p(3.9),0,0, partId);             // 返回舱 / 服务段
+  if(withCones) addMesh(g, new T.CylinderGeometry(1.2,1.75,1.7,20), M.goldBright, [p(5.9),0,0], [0,0,dir>0?-Math.PI/2:Math.PI/2], partId);
+  cylX(g, 1.55, 3.4, M.gold, p(7.8),0,0, partId);              // 推进舱
+  ring(g, 1.58,.12, M.dark, p(6.1),0,0, [0,Math.PI/2,0], partId);
+  /* 两片小太阳翼 */
+  makeWing(g,{px:p(6.6),py:0,pz:1.6,along:0,sign:1,len:6.4,wid:2.6});
+  makeWing(g,{px:p(6.6),py:0,pz:-1.6,along:0,sign:-1,len:6.4,wid:2.6});
+}
+makeShip(gShenzhou, 9.6, 1, "shenzhou", true);
+makeShip(gTianzhou, -9.2, -1, "tianzhou", false);
+
+/* 星空 */
+(function(){
+  var pos=[];
+  for(var i=0;i<1100;i++){
+    var u=Math.random()*2-1, a=Math.random()*Math.PI*2, r=700+Math.random()*700, s=Math.sqrt(1-u*u);
+    pos.push(r*s*Math.cos(a), r*u, r*s*Math.sin(a));
+  }
+  var g=new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos,3));
+  scene.add(new T.Points(g, new T.PointsMaterial({color:0xdbe9ff,size:1.5,sizeAttenuation:false,transparent:true,opacity:.8})));
+})();
+
+/* 地球（程序化贴图）+ 轨道视图 */
+function earthTex(){
+  var c=document.createElement("canvas"); c.width=512; c.height=256;
+  var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,"#123b63"); g.addColorStop(.5,"#0d2f55"); g.addColorStop(1,"#123b63");
+  x.fillStyle=g; x.fillRect(0,0,512,256);
+  x.fillStyle="#2f6b58";
+  var land=[[60,60,52,26],[110,92,30,16],[150,150,42,30],[215,70,68,24],[270,130,34,20],[330,86,54,22],[400,150,44,26],[455,60,30,18]];
+  land.forEach(function(L){ x.beginPath(); x.ellipse(L[0],L[1],L[2],L[3],.25,0,Math.PI*2); x.fill(); });
+  x.fillStyle="rgba(230,240,255,.8)"; x.fillRect(0,0,512,10); x.fillRect(0,246,512,10);
+  x.strokeStyle="rgba(150,200,230,.16)"; x.lineWidth=1;
+  for(var j=1;j<12;j++){ x.beginPath(); x.moveTo(j*512/12,0); x.lineTo(j*512/12,256); x.stroke(); }
+  for(var k=1;k<6;k++){ x.beginPath(); x.moveTo(0,k*256/6); x.lineTo(512,k*256/6); x.stroke(); }
+  return new T.CanvasTexture(c);
+}
+var earth = new T.Group();
+earth.add(new T.Mesh(new T.SphereGeometry(20,48,32), new T.MeshPhongMaterial({map:earthTex(),specular:0x224466,shininess:18})));
+var glow = new T.Mesh(new T.SphereGeometry(21.3,40,26), new T.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:.09,side:T.BackSide}));
+earth.add(glow); earth.visible=false; scene.add(earth);
+var orbitGroup = new T.Group(); orbitGroup.visible=false; scene.add(orbitGroup);
+var orbitPts=[], OR=29;
+for(var oi=0;oi<=180;oi++){ var a=oi/180*Math.PI*2; orbitPts.push(new T.Vector3(OR*Math.cos(a),0,OR*Math.sin(a))); }
+var orbitLine = new T.Line(new T.BufferGeometry().setFromPoints(orbitPts), new T.LineBasicMaterial({color:0x4ecdc4,transparent:true,opacity:.55}));
+orbitGroup.add(orbitLine);
+/* 轨道面倾角示意：绕 X 轴倾 41.5° */
+orbitGroup.rotation.x = TL.inc*Math.PI/180;
+/* 轨道上的空间站小图标（T 字示意） */
+var icon = new T.Group(); icon.position.set(OR,0,0); orbitGroup.add(icon);
+cylX(icon, .7, 6.2, M.hull, 0,0,0);
+cylZ(icon, .7, 6.2, M.hull, 3.1,0,0);
+box(icon, .12,1.0,5.0, PANEL_MAT, -2.2,0,4.2, null);
+box(icon, .12,1.0,5.0, PANEL_MAT, -2.2,0,-4.2, null);
+var iconBeacon = new T.Mesh(new T.SphereGeometry(.55,14,10), new T.MeshBasicMaterial({color:0xffd45e}));
+icon.add(iconBeacon);
+/* 对接走廊 */
+var corridor = new T.Group(); corridor.visible=false; scene.add(corridor);
+var cpts=[new T.Vector3(58,0,0),new T.Vector3(12,0,0)];
+corridor.add(new T.Line(new T.BufferGeometry().setFromPoints(cpts), new T.LineDashedMaterial({color:0xffd45e,dashSize:1.4,gapSize:.9,transparent:true,opacity:.6})));
+corridor.children[0].computeLineDistances();
+
+/* 标注定义（世界坐标由所属 group 的局部点换算） */
+function label(id,text,group,pt){ labelDefs.push({id:id,text:text,g:group,p:new T.Vector3(pt[0],pt[1],pt[2])}); var d=document.createElement("div"); d.className="lab"; d.textContent=text; $("#labels").appendChild(d); labelEls[id]=d; }
+label("tianhe","天和核心舱",gCore,[-1.0,2.9,0]);
+label("node","节点舱 / 对接口",gCore,[7.3,2.9,0]);
+label("wentian","问天实验舱",gWentian,[7.3,2.9,8]);
+label("mengtian","梦天实验舱",gMengtian,[7.3,2.9,-8]);
+label("shenzhou","神舟",gShenzhou,[13.5,2.7,0]);
+label("tianzhou","天舟",gTianzhou,[-14,2.7,0]);
+label("solar","柔性太阳翼 ×6",gCoreWings,[-5.4,0,12]);
+label("armbig","大机械臂 10.2 m",gCore,[3.0,3.6,1.4]);
+
+/* ------------------------------------------------------------------ 舱内透视（X-Ray · C 级科普示意） */
+var interiorGroup = new T.Group(); interiorGroup.visible=false; scene.add(interiorGroup);
+var gInCore = new T.Group(), gInWentian = new T.Group(), gInMengtian = new T.Group();
+interiorGroup.add(gInCore, gInWentian, gInMengtian);
+gInWentian.userData.minStage=1; gInMengtian.userData.minStage=2;
+var GHOST = new T.MeshPhongMaterial({color:0xa9d2f2,transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false,shininess:16});
+var RACK_A = mkMat(0x36567c,0x0a1b2d,42), RACK_B = mkMat(0x2b4562,0x08131f,40),
+    RACK_C = mkMat(0x3d6b5e,0x0a2018,42), RACK_D = mkMat(0x6b5a3a,0x1a1408,40);
+var LIGHTBAR = new T.MeshBasicMaterial({color:0xbfe9ff});
+var CABIN_LIGHT = new T.PointLight(0xcfe9ff,1.25,42); interiorGroup.add(CABIN_LIGHT);
+[8,-8].forEach(function(z){ var l=new T.PointLight(0xcfe9ff,.75,32); l.position.set(7.3,0,z); interiorGroup.add(l); });
+var HUB_LIGHT = new T.PointLight(0xffe6c0,.7,22); HUB_LIGHT.position.set(7.3,0,0); interiorGroup.add(HUB_LIGHT);
+
+function inMesh(g, geo, mat, pos, rot, partId){
+  var m=new T.Mesh(geo,mat);
+  if(pos) m.position.set(pos[0],pos[1],pos[2]);
+  if(rot) m.rotation.set(rot[0],rot[1],rot[2]);
+  if(partId){ m.userData.partId=partId; m.userData.interior=true; pickables.push(m); }
+  g.add(m); return m;
+}
+function ghostX(g,r,len,x){ return inMesh(g,new T.CylinderGeometry(r,r,len,28,1,true),GHOST,[x,0,0],[0,0,Math.PI/2]); }
+function ghostZ(g,r,len,x,z){ return inMesh(g,new T.CylinderGeometry(r,r,len,28,1,true),GHOST,[x,0,z],[Math.PI/2,0,0]); }
+function cabinRack(g,x,y,z,w,h,d,mat,partId){
+  inMesh(g,new T.BoxGeometry(w,h,d),mat,[x,y,z],null,partId);
+  inMesh(g,new T.BoxGeometry(w*.55,.045,d+.025),LIGHTBAR,[x,y+h*.28,z]);
+}
+/* 天和：三段透明舱壳 + 节点舱球壳，按真实舱段长度与直径 */
+ghostX(gInCore,2.1,8.0,-1.2);
+ghostX(gInCore,1.72,3.0,4.3);
+ghostX(gInCore,1.62,3.4,-6.9);
+inMesh(gInCore,new T.SphereGeometry(2.1,24,16),GHOST,[7.3,0,0]);
+for(var fx=-7;fx<=7;fx+=2.4) inMesh(gInCore,new T.TorusGeometry(2.02,.055,8,28),M.cyan,[fx,0,0],[0,Math.PI/2,0]);
+/* 中央通道：地板 / 顶灯 / 扶手 */
+inMesh(gInCore,new T.BoxGeometry(15.2,.08,1.02),RACK_C,[0,-1.62,0]);
+inMesh(gInCore,new T.BoxGeometry(15.2,.06,.42),LIGHTBAR,[0,1.86,0]);
+inMesh(gInCore,new T.BoxGeometry(15.2,.06,.42),LIGHTBAR,[0,-1.86,0]);
+inMesh(gInCore,new T.CylinderGeometry(.045,.045,15.0,8),M.cyan,[0,1.05,.88],[0,0,Math.PI/2]);
+inMesh(gInCore,new T.CylinderGeometry(.045,.045,15.0,8),M.cyan,[0,1.05,-.88],[0,0,Math.PI/2]);
+/* 四面机柜阵列：只表达「四壁装机柜、中间走人」，数量/编号/尺寸为公开资料未确认 */
+var ri=0;
+for(var rx=-5.2;rx<=5.2;rx+=1.55){
+  var rm=[RACK_A,RACK_B,RACK_C,RACK_D][ri%4]; ri++;
+  cabinRack(gInCore,rx,0,1.58,1.35,1.25,.36,rm,"cabin_rack");
+  cabinRack(gInCore,rx,0,-1.58,1.35,1.25,.36,rm,"cabin_rack");
+  cabinRack(gInCore,rx,1.58,0,1.35,.36,1.25,rm,"cabin_rack");
+  cabinRack(gInCore,rx,-1.58,0,1.35,.36,1.25,rm,"cabin_rack");
+}
+/* 生活功能分区（形状与位置为 C 级示意） */
+for(var sl=0;sl<3;sl++) inMesh(gInCore,new T.BoxGeometry(1.0,1.35,.56),RACK_D,[-4.3+sl*1.25,0,1.22],null,"cabin_sleep");
+inMesh(gInCore,new T.BoxGeometry(1.2,1.6,.6),RACK_B,[1.2,0,-1.24],null,"cabin_sleep");
+inMesh(gInCore,new T.BoxGeometry(1.6,.12,.72),M.white,[3.1,-1.15,1.05],null,"cabin_galley");
+inMesh(gInCore,new T.TorusGeometry(.36,.07,8,20),M.cyan,[3.9,-.75,1.05],[0,Math.PI/2,0],"cabin_galley");
+inMesh(gInCore,new T.BoxGeometry(1.2,.08,.7),M.hull2,[-.6,-.55,-1.2],null,"cabin_galley");
+inMesh(gInCore,new T.BoxGeometry(.62,.4,.05),RACK_A,[-.6,-.1,-1.48],null,"cabin_galley");
+inMesh(gInCore,new T.BoxGeometry(1.0,1.4,.5),RACK_C,[-6.3,0,1.1],null,"cabin_eclss");
+inMesh(gInCore,new T.CylinderGeometry(.09,.09,9.0,8),M.cyan,[-1.5,1.72,.7],[0,0,Math.PI/2],"cabin_eclss");
+/* 节点舱：5 个舱门 / 通道口 */
+[{p:[9.25,0,0],r:[0,Math.PI/2,0]},{p:[7.3,-2.0,0],r:[Math.PI/2,0,0]},
+ {p:[7.3,0,2.0],r:[0,0,0]},{p:[7.3,0,-2.0],r:[0,0,0]},
+ {p:[5.35,0,0],r:[0,Math.PI/2,0]}].forEach(function(o){
+  inMesh(gInCore,new T.TorusGeometry(.62,.1,10,24),M.goldBright,o.p,o.r,"cabin_node");
+});
+/* 问天 / 梦天工作舱：透明壳 + 机柜 + 睡眠泊位 + 气闸舱门 */
+function buildLabInterior(g, sign){
+  var z=function(v){ return sign*v; };
+  ghostZ(g,2.1,9.0,7.3,z(6.2));
+  ghostZ(g,1.72,3.2,7.3,z(12.3));
+  ghostZ(g,1.6,5.2,7.3,z(16.5));
+  inMesh(g,new T.SphereGeometry(1.5,20,14),GHOST,[7.3,0,z(14.0)]);
+  for(var fz=1.7;fz<=17;fz+=2.6) inMesh(g,new T.TorusGeometry(2.02,.055,8,28),M.cyan,[7.3,0,z(fz)],[0,0,0]);
+  inMesh(g,new T.BoxGeometry(.9,.07,15.4),RACK_C,[7.3,-1.62,z(8.5)]);
+  inMesh(g,new T.BoxGeometry(.42,.06,15.0),LIGHTBAR,[7.3,1.86,z(8.5)]);
+  var k=0;
+  for(var rz=2.4;rz<=13.5;rz+=1.6){
+    var rm2=[RACK_A,RACK_B,RACK_C][k%3]; k++;
+    cabinRack(g,7.3+1.58,0,z(rz),.36,1.25,1.35,rm2,"cabin_rack");
+    cabinRack(g,7.3-1.58,0,z(rz),.36,1.25,1.35,rm2,"cabin_rack");
+    cabinRack(g,7.3,1.58,z(rz),1.25,.36,1.35,rm2,"cabin_rack");
+    cabinRack(g,7.3,-1.58,z(rz),1.25,.36,1.35,rm2,"cabin_rack");
+  }
+  for(var s=0;s<3;s++) inMesh(g,new T.BoxGeometry(.7,1.1,.9),RACK_D,[7.3+1.1,0,z(4.2+s*1.1)],null,"cabin_sleep");
+  inMesh(g,new T.TorusGeometry(.7,.11,10,24),M.goldBright,[7.3,0,z(15.2)],[0,0,0],"cabin_airlock");
+  inMesh(g,new T.BoxGeometry(.9,1.4,.12),RACK_B,[7.3,0,z(13.2)],null,"cabin_airlock");
+}
+buildLabInterior(gInWentian,1);
+buildLabInterior(gInMengtian,-1);
+
+function insideSectionName(){
+  var p=state.insidePos;
+  if(state.insideZone===0){
+    if(p<1.2) return "资源舱 · 推进 / 能源设备（示意）";
+    if(p<9.5) return "大柱段 · 生活工作区";
+    if(p<12.4) return "小柱段 · 通道与设备";
+    return "节点舱 · 对接通道";
+  }
+  if(p<9) return "工作舱 · 实验机柜与生活泊位";
+  if(p<12.5) return "工作舱后段 / 气闸舱前段";
+  return "气闸舱 · 出舱准备（示意）";
+}
+function updateInteriorTarget(){
+  var p=state.insidePos, z=state.insideZone;
+  if(z===0) state.target.set(-7+p,0,0);
+  else if(z===1) state.target.set(7.3,0,1.5+p);
+  else state.target.set(7.3,0,-1.5-p);
+  var zn=["天和核心舱","问天实验舱","梦天实验舱"][z], sec=insideSectionName();
+  $("#insideTxt").textContent=zn+" · "+sec+" · C 级示意";
+  $("#ibZone").textContent=zn+" / "+sec;
+  $("#ibPos").textContent=p.toFixed(1)+" m（沿舱轴）";
+  CABIN_LIGHT.position.copy(state.target);
+}
+
+/* ------------------------------------------------------------------ 视图逻辑 */
+function setView(mode, reset){
+  state.mode = mode;
+  $$("[data-mode]").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-mode")===mode); });
+  var v = VIEW_PRESET[mode];
+  if(reset!==false){ state.theta=v.theta; state.phi=v.phi; state.radius=v.radius; state.target.set(v.target[0],v.target[1],v.target[2]); }
+  var isOrbit = mode==="orbit", isInterior = mode==="interior";
+  station.visible = !isOrbit && !isInterior;
+  earth.visible = isOrbit;
+  orbitGroup.visible = isOrbit;
+  interiorGroup.visible = isInterior;
+  corridor.visible = mode==="dock";
+  $("#viewer").classList.toggle("dock", mode==="dock");
+  $("#viewer").classList.toggle("interior", isInterior);
+  $("#insideCtl").classList.toggle("on", isInterior);
+  $("#dockPlay").style.display = mode==="dock" ? "inline-block" : "none";
+  $("#hudMode").textContent = mode==="structure"?"STRUCTURE":mode==="orbit"?"ORBIT / INCLINATION 41.5°":mode==="dock"?"RVD / V-BAR APPROACH":"X-RAY / CABIN SCHEMATIC · C LEVEL";
+  if(mode!=="dock"){ state.dockPlaying=false; $("#dockPlay").textContent="▶ 播放接近"; }
+  if(isInterior){ updateInteriorTarget(); selectPart("cabin_life"); }
+  applyStage();
+}
+function applyStage(){
+  Object.keys(groups).forEach(function(id){
+    var g=groups[id];
+    g.visible = state.stage >= g.userData.minStage;
+  });
+  [gInWentian,gInMengtian].forEach(function(g){ g.visible = state.stage >= g.userData.minStage; });
+  $("#mStage").textContent = STAGE_NAMES[state.stage];
+  $("#mCount").textContent = (state.stage===0?"1":state.stage===1?"2":"3") + " + " + (state.stage>=3?"2":"0");
+  $$("#timeline .tl-step").forEach(function(b,i){ b.classList.toggle("on", STAGES[i].stage===state.stage); });
+}
+function applyExplode(){
+  Object.keys(groups).forEach(function(id){
+    var g=groups[id];
+    g.position.copy(basePos[id]).addScaledVector(explodeVec[id], state.explode*9);
+  });
+}
+function resetView(){ setView(state.mode,true); }
+
+/* ------------------------------------------------------------------ 相机交互 */
+var dragging=false, moved=0, lastX=0, lastY=0, pinch=0;
+function pointerDown(e){
+  dragging=true; moved=0; lastX=e.clientX; lastY=e.clientY;
+  if(e.pointerId!=null && canvas.setPointerCapture){ try{ canvas.setPointerCapture(e.pointerId); }catch(err){} }
+}
+function pointerMove(e){
+  if(!dragging) return;
+  var dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
+  state.theta -= dx*0.006; state.phi -= dy*0.006;
+  state.phi = Math.max(.2, Math.min(Math.PI-.2, state.phi));
+}
+function pointerUp(e){ dragging=false; if(moved<6) tryPick(e); }
+canvas.addEventListener("pointerdown",pointerDown);
+canvas.addEventListener("pointermove",pointerMove);
+canvas.addEventListener("pointerup",pointerUp);
+canvas.addEventListener("pointercancel",function(){ dragging=false; });
+canvas.addEventListener("wheel",function(e){ e.preventDefault(); var lo=state.mode==="interior"?.7:24, hi=state.mode==="interior"?3.2:260; state.radius=Math.max(lo,Math.min(hi,state.radius*(1+Math.sign(e.deltaY)*.09))); },{passive:false});
+canvas.addEventListener("touchstart",function(e){ if(e.touches.length===2){ pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); } },{passive:true});
+canvas.addEventListener("touchmove",function(e){
+  if(e.touches.length===2 && pinch){
+    var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    state.radius=Math.max(24,Math.min(260,state.radius*pinch/d)); pinch=d;
+  }
+},{passive:true});
+function tryPick(e){
+  var r=canvas.getBoundingClientRect();
+  mouse.x=((e.clientX-r.left)/r.width)*2-1; mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  var hits=raycaster.intersectObjects(pickables,false), found=null;
+  for(var i=0;i<hits.length;i++){
+    var o=hits[i].object, ud=o.userData||{};
+    if(!ud.partId) continue;
+    if(!!ud.interior !== (state.mode==="interior")) continue;
+    if(!o.visible || !o.parent || !o.parent.visible) continue;
+    found=ud.partId; break;
+  }
+  if(found && state.mode!=="orbit") selectPart(found);
+}
+function updateCamera(){
+  var sp=Math.sin(state.phi), cp=Math.cos(state.phi);
+  camera.position.set(
+    state.target.x + state.radius*sp*Math.cos(state.theta),
+    state.target.y + state.radius*cp,
+    state.target.z + state.radius*sp*Math.sin(state.theta)
+  );
+  camera.lookAt(state.target);
+}
+function resize(){
+  var w=canvas.clientWidth||800, h=canvas.clientHeight||440;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  reportHeight();
+}
+function reportHeight(){
+  try{ parent.postMessage({__wbResize:true,id:"tiangong3dFrame",h:document.documentElement.scrollHeight},"*"); }catch(err){}
+}
+window.addEventListener("resize",resize);
+
+/* ------------------------------------------------------------------ UI 渲染 */
+function renderTree(){
+  var cats={}, html="";
+  PARTS.forEach(function(p){ (cats[p.cat]=cats[p.cat]||[]).push(p); });
+  Object.keys(cats).forEach(function(c){
+    html+="<li class='grp'>"+esc(c)+"</li>";
+    cats[c].forEach(function(p){ html+="<li><button data-p='"+esc(p.id)+"'>"+esc(p.n)+"</button></li>"; });
+  });
+  $("#tree").innerHTML=html;
+  $$("#tree button").forEach(function(b){ b.addEventListener("click",function(){ selectPart(b.getAttribute("data-p")); }); });
+}
+function selectPart(id){
+  var p=PART_BY_ID[id]; if(!p) return;
+  state.selected=id;
+  $$("#tree button").forEach(function(b){ b.classList.toggle("sel", b.getAttribute("data-p")===id); });
+  $("#info").innerHTML =
+    "<h2>"+esc(p.n)+"</h2><div class='en'>"+esc(p.en)+"</div>"+
+    "<span class='badge "+esc(p.lvl)+"'>"+esc(p.lvl)+" 级 · "+esc({A:"官方参数",B:"公开近似",C:"科普示意",D:"动画模拟"}[p.lvl])+"</span>"+
+    "<span class='badge'>"+esc(p.cat)+"</span>"+
+    "<dl><dt>公开参数</dt><dd>"+esc(p.spec)+"</dd>"+
+    "<dt>它做什么</dt><dd>"+esc(p.role)+"</dd>"+
+    "<dt>为什么这样</dt><dd>"+esc(p.why)+"</dd>"+
+    "<dt>资料来源</dt><dd>"+esc(p.src)+"</dd></dl>"+
+    "<div class='callout'>口径提醒：本页 3D 几何按公开参数取整后程序化生成，未确认的尺寸、功率、载荷数量等一律不填数字。教学模型 ≠ 工程图纸。</div>";
+}
+function renderTimeline(){
+  $("#timeline").innerHTML = STAGES.map(function(s,i){
+    return "<button class='tl-step' data-i='"+i+"'><b>"+esc(s.yr)+"</b><strong>"+esc(s.t)+"</strong><span>"+esc(s.d)+"</span></button>";
+  }).join("");
+  $$("#timeline .tl-step").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=+b.getAttribute("data-i"); state.stage=STAGES[i].stage;
+      $("#stageSel").value=String(state.stage); applyStage();
+    });
+  });
+}
+function renderTelemetry(){
+  $("#fInc").textContent=TL.inc.toFixed(2)+"°";
+  $("#fPeriod").textContent=(TL.T/60).toFixed(1)+" min";
+  $("#mAlt").textContent=TL.h.toFixed(0)+" km";
+  $("#mInc").textContent=TL.inc.toFixed(2)+" °";
+  $("#mMm").textContent=TL.mm.toFixed(5)+" rev/day";
+  $("#mT").textContent=(TL.T/60).toFixed(1)+" min / "+TL.v.toFixed(2)+" km/s";
+  $("#mOrbits").textContent=(1440/(TL.T/60)).toFixed(1)+" 圈";
+  $("#cA1").textContent=TL.a.toFixed(1)+" km";
+  $("#cH1").textContent=TL.h.toFixed(1)+" km";
+  $("#cT1").textContent=(TL.T/60).toFixed(2)+" min";
+  $("#cV1").textContent=TL.v.toFixed(3)+" km/s";
+  $("#cO1").textContent=TL.mm.toFixed(2)+" 圈";
+}
+function calcFromAlt(){
+  var h=parseFloat($("#altSlider").value), a=RE+h;
+  var T2=2*Math.PI*Math.sqrt(Math.pow(a,3)/MU), v2=Math.sqrt(MU/a);
+  $("#altVal").textContent=h+" km";
+  $("#cA2").textContent=a.toFixed(1)+" km";
+  $("#cH2").textContent=h.toFixed(1)+" km";
+  $("#cT2").textContent=(T2/60).toFixed(2)+" min";
+  $("#cV2").textContent=v2.toFixed(3)+" km/s";
+  $("#cO2").textContent=(1440/(T2/60)).toFixed(2)+" 圈";
+}
+var QKEY="wb_tiangong_quiz_v1", qAnswers={}, qCorrect=0;
+function renderQuiz(){
+  $("#quizList").innerHTML=QUIZ.map(function(q,i){
+    return "<div class='q' data-i='"+i+"'><div class='qt'>"+(i+1)+". "+esc(q.q)+"</div><div class='opts'>"+
+      q.o.map(function(o,j){ return "<button data-j='"+j+"'>"+String.fromCharCode(65+j)+". "+esc(o)+"</button>"; }).join("")+
+      "</div><div class='ex'>"+esc(q.e)+"</div></div>";
+  }).join("");
+  $$("#quizList .q").forEach(function(el){
+    var i=+el.getAttribute("data-i");
+    $$("button",el).forEach(function(b){
+      b.addEventListener("click",function(){
+        if(qAnswers[i]!=null) return;
+        var j=+b.getAttribute("data-j"), ok=j===QUIZ[i].a;
+        qAnswers[i]=j; if(ok) qCorrect++;
+        $$("button",el).forEach(function(x,k){ if(k===QUIZ[i].a) x.classList.add("right"); else if(k===j) x.classList.add("wrong"); });
+        el.querySelector(".ex").classList.add("on");
+        $("#scoreNow").textContent=qCorrect;
+        var best=Math.max(qCorrect, +(lsGet(QKEY)||0));
+        lsSet(QKEY,String(best)); $("#scoreBest").textContent=best;
+      });
+    });
+  });
+  $("#scoreBest").textContent=+(lsGet(QKEY)||0);
+  $("#scoreNow").textContent=qCorrect;
+}
+function bindUI(){
+  $$("[data-mode]").forEach(function(b){ b.addEventListener("click",function(){ setView(b.getAttribute("data-mode")); }); });
+  $("#resetBtn").addEventListener("click",resetView);
+  $("#stageSel").addEventListener("change",function(){ state.stage=+this.value; applyStage(); });
+  $("#explode").addEventListener("input",function(){ state.explode=+this.value; applyExplode(); $("#explodeTxt").textContent=Math.round(state.explode*100)+"%"; });
+  $("#sunTrack").addEventListener("change",function(){ state.sunTrack=this.checked; });
+  $("#labelOn").addEventListener("change",function(){ state.labels=this.checked; });
+  $("#spinOn").addEventListener("change",function(){ state.spin=this.checked; });
+  $("#dockPlay").addEventListener("click",function(){
+    state.dockPlaying=!state.dockPlaying;
+    if(state.dockPlaying && state.dockT>=1) state.dockT=0;
+    this.textContent=state.dockPlaying?"❚❚ 暂停":"▶ 播放接近";
+  });
+  $("#altSlider").addEventListener("input",calcFromAlt);
+  $("#quizReset").addEventListener("click",function(){ qAnswers={}; qCorrect=0; renderQuiz(); });
+  $("#insideZone").addEventListener("change",function(){ state.insideZone=+this.value; updateInteriorTarget(); });
+  $("#insidePos").addEventListener("input",function(){ state.insidePos=+this.value; updateInteriorTarget(); });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="1") setView("structure"); if(e.key==="2") setView("orbit"); if(e.key==="3") setView("dock"); if(e.key==="4") setView("interior");
+    if(e.key.toLowerCase()==="r") resetView();
+    if(e.key.toLowerCase()==="l"){ var c=$("#labelOn"); c.checked=!c.checked; state.labels=c.checked; }
+  });
+}
+
+/* ------------------------------------------------------------------ 动画循环 */
+var tmpV = new T.Vector3(), clock = performance.now();
+function updateLabels(){
+  var w=canvas.clientWidth||800, h=canvas.clientHeight||440;
+  labelDefs.forEach(function(L){
+    var el=labelEls[L.id]; if(!el) return;
+    var visible = state.labels && state.mode!=="orbit" && state.mode!=="interior" && L.g.visible;
+    if(!visible){ el.style.display="none"; return; }
+    tmpV.copy(L.p); L.g.localToWorld(tmpV); tmpV.project(camera);
+    if(tmpV.z>1 || tmpV.z<-1){ el.style.display="none"; return; }
+    el.style.display="block";
+    el.style.left=((tmpV.x*.5+.5)*w)+"px";
+    el.style.top=((-tmpV.y*.5+.5)*h)+"px";
+  });
+}
+function updateDock(dt){
+  var box=$("#dockBox");
+  if(state.mode!=="dock") return;
+  if(state.dockPlaying){
+    state.dockT=Math.min(1,state.dockT+dt/22);
+    if(state.dockT>=1){ state.dockPlaying=false; $("#dockPlay").textContent="▶ 播放接近"; }
+  }
+  var travel=46*(1-state.dockT), dist=Math.max(0,travel);
+  gShenzhou.position.x += travel;
+  $("#dockDist").textContent=dist.toFixed(1);
+  $("#dockVel").textContent=state.dockPlaying?(0.12+0.08*Math.sin(state.dockT*Math.PI)).toFixed(2):"0.00";
+  $("#dockState").textContent = state.dockT>=1?"捕获 · 锁定":state.dockPlaying?"自主接近":"待命";
+  box.style.opacity=1;
+}
+function frame(now){
+  var dt=Math.min(.06,(now-clock)/1000); clock=now;
+  if(state.spin) state.theta+=dt*.16;
+  if(state.mode==="orbit"){
+    state.orbitT+=dt*.28;
+    orbitGroup.rotation.y=state.orbitT;
+    earth.rotation.y+=dt*.035;
+  }
+  wings.forEach(function(w,i){
+    var target=state.sunTrack ? Math.sin(now/2600+i*.35)*.55 : 0;
+    if(w.along===0) w.g.rotation.z += (target-w.g.rotation.z)*Math.min(1,dt*2.2);
+    else w.g.rotation.x += (target-w.g.rotation.x)*Math.min(1,dt*2.2);
+  });
+  applyExplode();
+  if(state.mode==="dock") updateDock(dt);
+  updateCamera(); updateLabels();
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+
+/* ------------------------------------------------------------------ 启动 */
+renderTree(); renderTimeline(); renderTelemetry(); renderQuiz(); calcFromAlt(); bindUI();
+selectPart("tianhe"); applyStage(); applyExplode(); setView("structure",true); resize();
+reportHeight(); setTimeout(reportHeight,600); setTimeout(reportHeight,1800);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

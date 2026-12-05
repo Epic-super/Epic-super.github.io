@@ -1,0 +1,88 @@
+{
+  "spec": "tsukuyomi-2dlive",
+  "title": "月读空间 · 2D Live 对话子系统集成标准",
+  "canon": {
+    "work": "《超辉夜姬》/ 超かぐや姫！",
+    "stage": "虚拟空间「月读」ツクヨミ",
+    "note": "本标准用于自制/开源的致敬实现。台词、图形、动作全部自制，不含官方素材；官方形象与曲目需授权资产，一律隔离在私有层。",
+    "confidence": "anchor-level",
+    "calibration": "角色锚点按作品公开设定提炼为可验收条目；不确定项标 calibrated=false，等待官方资料校准后由迭代轮修正。"
+  },
+  "characters": [
+    {
+      "id": "kaguya",
+      "name": "辉夜",
+      "nameJa": "かぐや",
+      "role": "月读空间里的新晋虚拟歌手（主角侧形象）",
+      "anchors": [
+        { "key": "identity", "desc": "在月读空间以虚拟歌手身份活动，现实身份与虚拟身份互为镜像", "calibrated": true },
+        { "key": "palette", "desc": "月白银长发 + 深蓝内衬 + 樱色点缀（月·夜·和风三要素）", "calibrated": false },
+        { "key": "voice", "desc": "直率、元气、不擅长掩饰情绪；谈唱歌时语气会突然变得笃定", "calibrated": true },
+        { "key": "tic", "desc": "句尾常用「……吧？」式的自我确认；紧张时会把话说一半", "calibrated": false },
+        { "key": "relation", "desc": "对八千代是「憧憬 + 不服输」，嘴上叫前辈，心里想并肩", "calibrated": true },
+        { "key": "motif", "desc": "月、辉夜姬传说、歌声作为存在的证明", "calibrated": true }
+      ],
+      "required": {
+        "expressions": ["normal", "genki", "shy", "sad", "sing"],
+        "motions": ["idle", "wave", "sing"],
+        "lipsyncVowels": ["A", "I", "U", "E", "O"],
+        "minLines": 30,
+        "minEmotionGroups": 6
+      }
+    },
+    {
+      "id": "yachiyo",
+      "name": "八千代",
+      "nameJa": "ヤチヨ",
+      "role": "月读空间的顶流虚拟偶像，舞台的既定标准",
+      "anchors": [
+        { "key": "identity", "desc": "月读空间人气顶点，被后来者当作目标与门槛", "calibrated": true },
+        { "key": "palette", "desc": "紫罗兰 + 樱粉的演出服配色，银紫长发（偶像舞台感）", "calibrated": false },
+        { "key": "voice", "desc": "从容、带一点坏心眼的温柔；夸人时像在宣布结果", "calibrated": true },
+        { "key": "tic", "desc": "称辉夜为「小辉夜」；爱用舞台/灯光类比喻", "calibrated": false },
+        { "key": "relation", "desc": "把辉夜当成能追上来的对手，故意留出追赶的距离", "calibrated": true },
+        { "key": "motif", "desc": "舞台、聚光灯、观众席的呼吸声", "calibrated": true }
+      ],
+      "required": {
+        "expressions": ["normal", "smile", "wink", "genki", "sing", "serious"],
+        "motions": ["idle", "wave", "sing", "point"],
+        "lipsyncVowels": ["A", "I", "U", "E", "O"],
+        "minLines": 30,
+        "minEmotionGroups": 6
+      }
+    }
+  ],
+  "scene": {
+    "id": "tsukuyomi-space",
+    "anchors": ["巨月", "星海夜空", "鸟居", "天际线灯光", "舞台台面", "紫蓝主色"],
+    "required": ["moon", "stars", "torii", "skyline", "stage"]
+  },
+  "scoring": {
+    "total": 100,
+    "weights": {
+      "assets": 25,
+      "dialog": 25,
+      "canon": 20,
+      "runtime": 15,
+      "integration": 15
+    },
+    "gates": {
+      "assets": { "minLayers": 9, "minExpressions": 5, "minMotions": 3 },
+      "dialog": { "minLinesPerCharacter": 30, "minEmotionGroups": 6, "requireLipsync": true, "requireVoice": true },
+      "canon": { "requireAnchors": 5, "requireRelation": true },
+      "runtime": { "requireJsonValid": true, "requireNoDeadRefs": true, "maxPageKB": 900 },
+      "integration": { "requireMounted": true, "requireLicense": true, "requireReadme": true }
+    },
+    "autoIterate": {
+      "p0": "阻塞性缺口：资产不可渲染 / JSON 非法 / 页面引用 404 —— 每轮必须处理",
+      "p1": "完成度缺口：台词不足、表情不足、未挂载主页面 —— 每轮最多处理 3 项",
+      "p2": "打磨项：动作丰富度、语音参数、场景细节 —— 有余力才处理"
+    }
+  },
+  "paths": {
+    "root": "wb-site/lab/products/tsukuyomi",
+    "host": "wb-site/lab/products/tsukuyomi.html",
+    "characters": "characters",
+    "lib": "lib"
+  }
+}

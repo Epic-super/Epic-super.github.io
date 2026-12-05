@@ -1,0 +1,226 @@
+{
+  "id": "kaguya",
+  "name": "辉夜",
+  "nameJa": "かぐや",
+  "version": "0.1.0",
+  "license": "MIT（自制致敬资产，非官方素材）",
+  "canon": "《超辉夜姬》月读空间虚拟歌手形象 · 自制分层版",
+  "viewBox": "0 0 300 360",
+  "palette": {
+    "hair": "#dfe6f5",
+    "hairShade": "#b9c6e4",
+    "hairLine": "#8e9fc4",
+    "skin": "#ffe9e2",
+    "skinShade": "#f6d3c8",
+    "blush": "#ffb3c1",
+    "iris": "#4f7fc4",
+    "irisDeep": "#1d2f52",
+    "brow": "#93a4c6",
+    "lip": "#c2607a",
+    "robe": "#1e2a4a",
+    "robeLight": "#2e3d66",
+    "collar": "#f6f8ff",
+    "sash": "#f6a8c0",
+    "gold": "#f2d98b"
+  },
+  "layers": [
+    {
+      "id": "aura",
+      "z": 0,
+      "shapes": [
+        { "t": "ellipse", "cx": 150, "cy": 200, "rx": 118, "ry": 150, "fill": "#a78bfa", "opacity": 0.08 }
+      ]
+    },
+    {
+      "id": "backHair",
+      "z": 10,
+      "shapes": [
+        { "t": "path", "d": "M60,150 C54,60 100,28 150,28 C200,28 246,60 240,150 C246,220 254,282 258,344 L204,344 C218,272 206,200 150,190 C94,200 82,272 96,344 L42,344 C46,282 54,220 60,150 Z", "fill": "#dfe6f5" },
+        { "t": "path", "d": "M84,120 C96,58 128,42 150,42 C172,42 204,58 216,120 C204,96 176,84 150,84 C124,84 96,96 84,120 Z", "fill": "#cbd6ec" },
+        { "t": "path", "d": "M96,344 C104,300 116,268 132,250 C126,290 122,318 120,344 Z", "fill": "#b9c6e4", "opacity": 0.7 },
+        { "t": "path", "d": "M204,344 C196,300 184,268 168,250 C174,290 178,318 180,344 Z", "fill": "#b9c6e4", "opacity": 0.7 }
+      ]
+    },
+    {
+      "id": "body",
+      "z": 20,
+      "shapes": [
+        { "t": "path", "d": "M92,360 C92,300 118,272 150,272 C182,272 208,300 208,360 Z", "fill": "#1e2a4a" },
+        { "t": "path", "d": "M104,360 C104,308 122,286 150,286 C178,286 196,308 196,360 Z", "fill": "#2e3d66", "opacity": 0.55 },
+        { "t": "path", "d": "M128,272 L150,302 L172,272 L166,266 L150,290 L134,266 Z", "fill": "#f6f8ff" },
+        { "t": "path", "d": "M150,302 L146,360 L154,360 Z", "fill": "#f6f8ff", "opacity": 0.85 },
+        { "t": "path", "d": "M116,318 C130,311 170,311 184,318 L182,338 L118,338 Z", "fill": "#f6a8c0" },
+        { "t": "path", "d": "M116,318 C130,311 170,311 184,318 L183,324 C168,318 132,318 117,324 Z", "fill": "#ffc7d8", "opacity": 0.9 },
+        { "t": "path", "d": "M150,322 l3,7 8,1 -6,6 2,8 -7,-4 -7,4 2,-8 -6,-6 8,-1 Z", "fill": "#f2d98b", "opacity": 0.95 }
+      ]
+    },
+    {
+      "id": "neck",
+      "z": 25,
+      "shapes": [
+        { "t": "path", "d": "M136,232 L164,232 L161,274 L139,274 Z", "fill": "#f6d3c8" }
+      ]
+    },
+    {
+      "id": "face",
+      "z": 30,
+      "shapes": [
+        { "t": "ellipse", "cx": 150, "cy": 150, "rx": 62, "ry": 66, "fill": "#ffe9e2" },
+        { "t": "path", "d": "M96,142 C96,96 118,72 150,72 C182,72 204,96 204,142 C204,118 184,106 150,106 C116,106 96,118 96,142 Z", "fill": "#ffe9e2" },
+        { "t": "path", "d": "M124,214 C136,226 164,226 176,214 C170,228 130,228 124,214 Z", "fill": "#f6d3c8", "opacity": 0.55 },
+        { "t": "ellipse", "cx": 150, "cy": 214, "rx": 15, "ry": 9, "fill": "#f9ded2" }
+      ]
+    },
+    {
+      "id": "blush",
+      "z": 40,
+      "shapes": [
+        { "t": "ellipse", "n": "blushL", "cx": 112, "cy": 172, "rx": 13, "ry": 6.5, "fill": "#ffb3c1", "opacity": 0.55 },
+        { "t": "ellipse", "n": "blushR", "cx": 188, "cy": 172, "rx": 13, "ry": 6.5, "fill": "#ffb3c1", "opacity": 0.55 }
+      ]
+    },
+    {
+      "id": "eyes",
+      "z": 50,
+      "shapes": [
+        { "t": "ellipse", "cx": 124, "cy": 158, "rx": 14, "ry": 17, "fill": "#ffffff" },
+        { "t": "ellipse", "cx": 176, "cy": 158, "rx": 14, "ry": 17, "fill": "#ffffff" },
+        { "t": "g", "n": "irisL", "shapes": [
+          { "t": "circle", "cx": 124, "cy": 160, "r": 10, "fill": "#4f7fc4" },
+          { "t": "circle", "cx": 124, "cy": 164, "r": 6.5, "fill": "#1d2f52", "opacity": 0.55 },
+          { "t": "circle", "cx": 120.5, "cy": 155, "r": 3.6, "fill": "#ffffff" },
+          { "t": "circle", "cx": 128, "cy": 167, "r": 1.8, "fill": "#c9e0ff", "opacity": 0.85 }
+        ] },
+        { "t": "g", "n": "irisR", "shapes": [
+          { "t": "circle", "cx": 176, "cy": 160, "r": 10, "fill": "#4f7fc4" },
+          { "t": "circle", "cx": 176, "cy": 164, "r": 6.5, "fill": "#1d2f52", "opacity": 0.55 },
+          { "t": "circle", "cx": 172.5, "cy": 155, "r": 3.6, "fill": "#ffffff" },
+          { "t": "circle", "cx": 180, "cy": 167, "r": 1.8, "fill": "#c9e0ff", "opacity": 0.85 }
+        ] },
+        { "t": "rect", "n": "lidL", "x": 109, "y": 139, "width": 30, "height": 0, "fill": "#ffe9e2" },
+        { "t": "rect", "n": "lidR", "x": 161, "y": 139, "width": 30, "height": 0, "fill": "#ffe9e2" },
+        { "t": "path", "d": "M109,140 C116,132 132,132 139,140", "stroke": "#8e9fc4", "stroke-width": 2.6, "fill": "none", "stroke-linecap": "round" },
+        { "t": "path", "d": "M161,140 C168,132 184,132 191,140", "stroke": "#8e9fc4", "stroke-width": 2.6, "fill": "none", "stroke-linecap": "round" }
+      ]
+    },
+    {
+      "id": "brows",
+      "z": 55,
+      "shapes": [
+        { "t": "path", "n": "browL", "d": "M110,134 C117,127 131,127 138,131", "stroke": "#93a4c6", "stroke-width": 3.2, "fill": "none", "stroke-linecap": "round" },
+        { "t": "path", "n": "browR", "d": "M162,131 C169,127 183,127 190,134", "stroke": "#93a4c6", "stroke-width": 3.2, "fill": "none", "stroke-linecap": "round" }
+      ]
+    },
+    {
+      "id": "mouth",
+      "z": 60,
+      "shapes": [
+        { "t": "path", "n": "mouthArc", "d": "M138,192 C144,199 156,199 162,192", "stroke": "#c2607a", "stroke-width": 3.4, "fill": "none", "stroke-linecap": "round" },
+        { "t": "path", "n": "mouthOpen", "d": "M138,190 C138,205 162,205 162,190 Z", "fill": "#c2607a", "opacity": 0 }
+      ]
+    },
+    {
+      "id": "frontHair",
+      "z": 70,
+      "shapes": [
+        { "t": "path", "d": "M88,142 C84,68 116,38 150,38 C186,38 216,70 212,142 C204,108 190,94 176,88 C182,100 180,110 174,116 C164,96 150,90 136,94 C144,84 148,80 150,76 C124,80 96,104 88,142 Z", "fill": "#dfe6f5" },
+        { "t": "path", "d": "M150,40 C170,42 188,54 200,74 C186,64 168,56 150,54 Z", "fill": "#f2f6ff", "opacity": 0.9 },
+        { "t": "path", "d": "M84,132 C76,182 78,242 88,304 C97,242 97,182 93,134 Z", "fill": "#dfe6f5" },
+        { "t": "path", "d": "M216,132 C224,182 222,242 212,304 C203,242 203,182 207,134 Z", "fill": "#dfe6f5" },
+        { "t": "path", "d": "M88,304 C92,270 96,244 99,222 C104,250 102,282 98,306 Z", "fill": "#b9c6e4", "opacity": 0.8 },
+        { "t": "path", "d": "M212,304 C208,270 204,244 201,222 C196,250 198,282 202,306 Z", "fill": "#b9c6e4", "opacity": 0.8 }
+      ]
+    },
+    {
+      "id": "accessory",
+      "z": 80,
+      "shapes": [
+        { "t": "path", "d": "M194,58 C204,50 217,54 221,65 C213,58 203,60 199,69 Z", "fill": "#f2d98b" },
+        { "t": "path", "d": "M196,62 C203,57 211,58 215,63 C209,61 202,62 199,67 Z", "fill": "#fff6cf", "opacity": 0.9 },
+        { "t": "circle", "cx": 210, "cy": 50, "r": 2.4, "fill": "#f6a8c0" }
+      ]
+    }
+  ],
+  "rig": {
+    "root": "root",
+    "head": "root",
+    "eyes": [
+      { "iris": "irisL", "lid": "lidL", "cx": 124, "cy": 158, "lidY": 139, "lidH": 34 },
+      { "iris": "irisR", "lid": "lidR", "cx": 176, "cy": 158, "lidY": 139, "lidH": 34 }
+    ],
+    "mouth": { "arc": "mouthArc", "open": "mouthOpen" },
+    "brows": [
+      { "id": "browL", "cx": 124 },
+      { "id": "browR", "cx": 176 }
+    ],
+    "blush": ["blushL", "blushR"]
+  },
+  "expressions": {
+    "normal": { "label": "通常", "browY": 0, "browRot": 0, "blush": 0.5, "mouth": "arc", "eyeOpen": 1 },
+    "genki": { "label": "元气", "browY": -4, "browRot": -4, "blush": 0.85, "mouth": "open", "eyeOpen": 1.05 },
+    "shy": { "label": "害羞", "browY": 2, "browRot": 6, "blush": 1, "mouth": "arc", "eyeOpen": 0.72 },
+    "sad": { "label": "难过", "browY": 3, "browRot": 9, "blush": 0.22, "mouth": "arc", "eyeOpen": 0.86 },
+    "sing": { "label": "歌唱", "browY": -2, "browRot": -2, "blush": 0.7, "mouth": "open", "eyeOpen": 0.34 }
+  },
+  "motions": {
+    "idle": { "label": "待机呼吸", "bob": 2.2, "tilt": 0.6, "sway": 1.4, "dur": 4200 },
+    "wave": { "label": "挥手", "bob": 3.4, "tilt": 3.2, "sway": 2.6, "dur": 1600 },
+    "sing": { "label": "歌唱摇摆", "bob": 3.0, "tilt": 1.8, "sway": 3.2, "dur": 2600 }
+  },
+  "lipsync": { "A": 0.95, "I": 0.5, "U": 0.32, "E": 0.72, "O": 0.82 },
+  "voice": { "lang": "zh-CN", "pitch": 1.42, "rate": 1.05, "volume": 0.95 },
+  "lines": {
+    "greeting": [
+      "我回来了……今晚的月亮，还是这么亮啊。",
+      "你也在等这首歌吗？那，我开始了。",
+      "月读空间，登录完成。今天要唱什么好呢……",
+      "别看我这样，我可是练到嗓子发哑才敢上台的。",
+      "你好，我是辉夜。名字……就先记住这个吧。"
+    ],
+    "genki": [
+      "今天状态超好！感觉能唱到天亮！",
+      "听好了——这一句，我练了三百遍！",
+      "舞台这种东西，站上去就不想下来了。",
+      "来都来了，鼓掌总得给一点吧？",
+      "月光这么足，不唱歌简直是浪费！"
+    ],
+    "shy": [
+      "别、别一直盯着看啊……我会忘词的。",
+      "刚才那句……其实我唱错了一个音。",
+      "说喜欢我的歌，我也不会特别高兴啦……真的。",
+      "要是被前辈听到这种水平，肯定要被笑了吧……",
+      "手、手心全是汗，这种事我才不会说出口。"
+    ],
+    "sad": [
+      "就算有一天没人记得这场演出……歌也会留下来吧。",
+      "月亮躲进云里的时候，我也会有点害怕。",
+      "我把想说的话都唱进去了，可还是差一句。",
+      "记忆会消失，这个道理我早就知道了。",
+      "没关系，明天再唱一次就好。"
+    ],
+    "sing": [
+      "——听好，这是献给月亮的歌。",
+      "灯灭了也没关系，声音还在。",
+      "这一句，我要让整个月读都听见。",
+      "高音部分，交给我。",
+      "唱完这首歌，我就算真的存在过了。"
+    ],
+    "aboutYachiyo": [
+      "八千代前辈的舞台……太亮了，亮到让人想闭上眼睛。",
+      "总有一天，我要站到她旁边，而不是台下。",
+      "她总是笑着把最好的位置留给我，真气人。",
+      "前辈说过，观众席的呼吸声是最好听的伴奏。",
+      "我不需要她让，我要她认真跟我比一场。"
+    ]
+  },
+  "relations": [
+    { "to": "yachiyo", "type": "憧憬与不服输", "note": "嘴上叫前辈，心里想并肩" },
+    { "to": "audience", "type": "存在的证明", "note": "被听见＝被记得" }
+  ],
+  "meta": {
+    "selfMade": true,
+    "containsOfficialAssets": false,
+    "source": "自制分层 SVG（MIT）",
+    "updated": "2026-11-08"
+  }
+}

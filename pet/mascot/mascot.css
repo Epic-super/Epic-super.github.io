@@ -1,0 +1,105 @@
+/* ===========================================================
+   桌宠通用浮层样式 · pet/mascot/mascot.css
+   —— 由 pet/mascot/mascot-core.js 使用，所有角色共用这一套 class。
+      角色差异（尺寸/立绘/台词/信号）全在各自 manifest 里，不写进 CSS。
+
+   结构：
+     .mascot-widget  > .mascot-bubble + .mascot-img
+     菜单单独挂 body：#mascotMenu.mascot-menu
+
+   位置：默认视口最下方居中，底部让开 tabbar（实测 61px）+ 安全区；
+         manifest 可用 style 覆盖（如 bottom/left）。
+   动画分层（刻意不占用 transform —— src/character-registry.js 会用内联
+   transform:scale() 施加「大小」定制，占用会互相覆盖）：
+     · 呼吸浮动 / 雀跃 → translate、scale 属性，作用在内层 .mascot-img
+     · 立绘切换       → 单 <img> 换 src
+   =========================================================== */
+.mascot-widget{
+  position:fixed; left:50%; bottom:calc(68px + env(safe-area-inset-bottom));
+  translate:-50% 0;
+  z-index:62;
+  width:var(--mascot-size,150px);
+  transform-origin:bottom center !important;
+  cursor:grab; touch-action:none; user-select:none;
+  transition:opacity .2s ease;
+}
+.mascot-widget[hidden]{display:none;}
+.mascot-widget.dragging{cursor:grabbing; transition:none;}
+.mascot-widget:focus-visible{outline:2px solid var(--wb-focus,#4ecdc4); outline-offset:6px; border-radius:14px;}
+
+.mascot-widget .mascot-img{
+  display:block; width:100%; height:auto;
+  animation:mascotBob 4.6s ease-in-out infinite;
+  transition:opacity .18s ease, scale .18s ease;
+  filter:drop-shadow(0 10px 18px rgba(16,24,40,.22));
+  -webkit-user-drag:none;
+}
+@keyframes mascotBob{
+  0%,100%{translate:0 0;}
+  50%{translate:0 -6px;}
+}
+.mascot-widget:hover .mascot-img{scale:1.04;}
+.mascot-widget.hop .mascot-img{animation:mascotBob 4.6s ease-in-out infinite, mascotHop .55s ease-out;}
+@keyframes mascotHop{
+  0%,100%{scale:1;}
+  30%{scale:1.07 .93;}
+  60%{scale:.97 1.04;}
+}
+
+/* 台词气泡：--card 带 alpha，先铺实底再叠主题色，避免下层正文透上来 */
+.mascot-widget .mascot-bubble{
+  position:absolute; left:50%; bottom:calc(100% - 6px); translate:-50% 0;
+  width:max-content; max-width:min(210px,62vw);
+  background:#fff;
+  background-image:linear-gradient(var(--card,#fff), var(--card,#fff));
+  color:var(--text,#1d2723);
+  border:1px solid var(--border,#e3e8e4); border-radius:12px;
+  padding:7px 11px; font-size:12.5px; line-height:1.5;
+  box-shadow:0 8px 22px -10px rgba(16,24,40,.35);
+  pointer-events:none; z-index:1;
+}
+.mascot-widget .mascot-bubble[hidden]{display:none;}
+[data-theme="dark"] .mascot-widget .mascot-bubble{
+  background:#1b211e;
+  background-image:linear-gradient(var(--card,#1b211e), var(--card,#1b211e));
+}
+.mascot-widget .mascot-bubble::after{
+  content:''; position:absolute; left:50%; top:100%; translate:-50% 0;
+  border:6px solid transparent; border-top-color:var(--card,#fff);
+}
+
+@media (max-width:420px){
+  .mascot-widget{--mascot-size:112px; bottom:calc(64px + env(safe-area-inset-bottom));}
+}
+
+/* ---------- 右击菜单 ---------- */
+.mascot-menu{
+  position:fixed; z-index:9999;
+  min-width:186px; padding:5px;
+  background:#fff;
+  background-image:linear-gradient(var(--card,#fff), var(--card,#fff));
+  color:var(--text,#1d2723);
+  border:1px solid var(--border,#e3e8e4); border-radius:12px;
+  box-shadow:0 14px 34px -12px rgba(16,24,40,.38);
+  font-size:12.5px; line-height:1.4; user-select:none;
+  opacity:1;   /* 不要用 opacity 入场动画：动画没跑完会让菜单「存在但看不见」 */
+}
+[data-theme="dark"] .mascot-menu{
+  background:#1b211e;
+  background-image:linear-gradient(var(--card,#1b211e), var(--card,#1b211e));
+}
+.mascot-menu[hidden]{display:none;}
+.mascot-menu-item{
+  display:flex; align-items:center; gap:8px; width:100%;
+  padding:7px 10px; border:0; border-radius:8px;
+  background:none; color:inherit; font:inherit; text-align:left; cursor:pointer;
+}
+.mascot-menu-item:hover,.mascot-menu-item:focus-visible{background:var(--primary-soft,#e6f5ef); outline:none;}
+.mascot-menu-item .ico{width:16px; text-align:center; flex:none; opacity:.85;}
+.mascot-menu-sep{height:1px; margin:4px 6px; background:var(--border,#e3e8e4); border:0;}
+
+@media (prefers-reduced-motion:reduce){
+  .mascot-widget .mascot-img,
+  .mascot-widget.hop .mascot-img{animation:none;}
+  .mascot-widget:hover .mascot-img{scale:1;}
+}

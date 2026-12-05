@@ -1,0 +1,303 @@
+﻿<!DOCTYPE html>
+<!-- 月读空间 · 八千代 × 辉夜 · 2D Live 对话舞台
+     自制（MIT）：角色包 characters/*.json + 驱动 lib/layered-stage.js + 对话 lib/dialog-engine.js
+     需经 HTTP 打开（fetch 读角色包）；本地站入口：http://127.0.0.1:8080/lab/products/tsukuyomi/stage.html -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>月读空间 · 八千代 × 辉夜 · 2D Live 对话舞台</title>
+<link rel="icon" type="image/png" href="../../../assets/pwa/icon-192.png" />
+<style>
+:root{
+  --bg:#070a18; --panel:#0f1426; --panel2:#161d36; --line:#232c4e; --line2:#303a66;
+  --txt:#e8ecff; --sub:#8b93bd; --violet:#a78bfa; --cyan:#7dd3fc; --pink:#f9a8d4; --gold:#f0d98c; --green:#34d399;
+  --r:16px; --r-sm:11px; --rf:999px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(120% 90% at 50% -10%,#141a3c 0%,#070a18 55%);color:var(--txt);font-size:15px;line-height:1.6;
+  min-height:100vh;padding:18px 14px 40px}
+.wrap{max-width:1020px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px;font-weight:800;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+h1 small{font-size:12.5px;font-weight:600;color:var(--sub)}
+.hint{font-size:12px;color:var(--sub);margin:0 0 14px}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.stages{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.who{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.who b{font-size:15px}
+.who span{font-size:12px;color:var(--sub)}
+.stage{position:relative;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;
+  background:radial-gradient(110% 90% at 50% 0%,#131a3f 0%,#080b1c 70%)}
+.stage svg{display:block;width:100%;height:auto}
+.bubble{margin-top:8px;padding:9px 12px;border-radius:13px;min-height:38px;
+  background:rgba(6,9,24,.92);border:1px solid rgba(167,139,250,.45);font-size:13px;display:flex;align-items:center;line-height:1.55}
+.bubble:empty{display:none}
+.canon{font-size:11.5px;color:var(--sub);margin:8px 0 0;line-height:1.55}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;font-weight:700;padding:5px 11px;border-radius:var(--rf);border:1.5px solid var(--line2);
+  background:var(--panel2);color:var(--sub);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--violet);color:var(--violet)}
+.chip.on{border-color:var(--violet);color:var(--violet);background:rgba(167,139,250,.12)}
+.lab{font-size:11.5px;color:var(--sub);margin:10px 0 4px;letter-spacing:.04em}
+.dialog{margin-top:14px}
+.log{height:190px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-sm);background:#0a0e20;padding:10px 12px;font-size:13.5px}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+.row .n{flex:none;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:var(--rf);border:1px solid var(--line2);color:var(--sub)}
+.row.kaguya .n{color:#bcd4ff;border-color:#3b4f86}
+.row.yachiyo .n{color:#e6c9ff;border-color:#5b3f8c}
+.row .t{flex:1;color:var(--txt)}
+.row.me .n{color:var(--green);border-color:#1e6b4a}
+.row.me .t{color:#cfe9dd}
+.bar{display:flex;gap:8px;margin-top:10px}
+.bar input{flex:1;min-width:0;padding:10px 13px;border-radius:var(--rf);border:1.5px solid var(--line2);background:var(--panel2);color:var(--txt);font-size:14px}
+.bar input:focus{outline:none;border-color:var(--violet)}
+.bar button{padding:10px 18px;border-radius:var(--rf);border:none;background:linear-gradient(135deg,#7c5ce0,#a78bfa);color:#fff;font-weight:800;cursor:pointer}
+.bar button.ghost{background:var(--panel2);border:1.5px solid var(--line2);color:var(--sub)}
+.bar button:active{transform:translateY(1px)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stat{margin-top:12px;font-size:12px;color:var(--sub);display:flex;gap:14px;flex-wrap:wrap}
+.stat b{color:var(--txt);font-weight:700}
+.err{border:1px solid #7a2f3a;background:#2a1218;color:#ffc9d2;padding:10px 13px;border-radius:var(--r-sm);font-size:13px;margin:10px 0}
+.l2d-canvas{width:100%;height:100%;display:block;position:absolute;inset:0}
+.stage{position:relative}
+</style>
+<script>window.__WB_PUBLIC__=true;</script><style>[data-private]{display:none !important}</style></head>
+<body>
+<div class="wrap">
+  <h1>🌙 月读空间 · 八千代 × 辉夜 <small>2D Live 对话舞台（自制 · MIT）</small></h1>
+  <p class="hint">自制分层资产（非官方素材）。表情 / 动作 / 口型 / 视线 / 呼吸全部由角色包数据驱动；台词库离线可跑，接上 <code>window.TSUKUYOMI_LLM</code> 即走大模型。</p>
+  <div id="boot"></div>
+
+  <div class="stages">
+    <div class="card">
+      <div class="who"><b>八千代</b><span>ヤチヨ · 月读顶流偶像</span></div>
+      <div class="stage">
+        <svg id="svg-yachiyo" viewBox="0 0 300 360"></svg>
+      </div>
+      <div class="bubble" id="bub-yachiyo"></div>
+      <p class="canon">月读空间人气顶点，被后来者当作门槛 · 舞台比喻 + 称辉夜「小辉夜」</p>
+      <div class="lab">表情</div>
+      <div class="chips" id="ex-yachiyo"></div>
+      <div class="lab">动作</div>
+      <div class="chips" id="mo-yachiyo"></div>
+    </div>
+    <div class="card">
+      <div class="who"><b>辉夜</b><span>かぐや · 新晋虚拟歌手</span></div>
+      <div class="stage">
+        <svg id="svg-kaguya" viewBox="0 0 300 360"></svg>
+        <canvas id="l2d-kaguya" class="l2d-canvas" hidden></canvas>
+      </div>
+      <div class="bubble" id="bub-kaguya"></div>
+      <p class="canon">月读空间的新晋虚拟歌手 · 直率元气 + 对八千代「憧憬又不服输」</p>
+      <div class="lab">表情</div>
+      <div class="chips" id="ex-kaguya"></div>
+      <div class="lab">动作</div>
+      <div class="chips" id="mo-kaguya"></div>
+<button class="chip" id="l2dBtn" type="button" title="用项目里现成的 Cubism 4 模型验证管线（演示模型，非辉夜本人）">🎭 Live2D 演示</button>
+    </div>
+  </div>
+
+  <div class="card dialog">
+    <div class="lab" style="margin-top:0">对话记录</div>
+    <div class="log" id="log"></div>
+    <div class="bar">
+      <input id="msg" placeholder="对她们说点什么……（例：今天好累 / 唱首歌 / 你觉得八千代怎么样）" />
+      <button id="send">发送</button>
+    </div>
+    <div class="tools">
+      <button class="chip on" id="tgtToggle" data-t="kaguya">对象：辉夜</button>
+      <button class="chip" id="duet">🎤 双人对唱</button>
+      <button class="chip" id="idle">💤 自动闲聊</button>
+      <button class="chip" id="tts">🔊 语音：开</button>
+      <button class="chip" id="clear">🧹 清空</button>
+    </div>
+    <div class="stat">
+      <span>轮次 <b id="sTurns">0</b></span>
+      <span>辉夜 <b id="sK">0</b> 句</span>
+      <span>八千代 <b id="sY">0</b> 句</span>
+      <span>最近话题 <b id="sTopic">—</b></span>
+    </div>
+  </div>
+</div>
+
+<script src="./lib/layered-stage.js"></script>
+<script src="./lib/live2d-stage.js"></script>
+<script src="./lib/dialog-engine.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(s){ return document.querySelector(s); };
+function log(html){
+  var d = document.createElement('div');
+  d.className = 'row ' + (html.cls || '');
+  d.innerHTML = '<span class="n">' + html.who + '</span><span class="t"></span>';
+  d.querySelector('.t').textContent = html.text;
+  var box = $('#log'); box.appendChild(d); box.scrollTop = box.scrollHeight;
+  while (box.children.length > 80) box.removeChild(box.firstChild);
+}
+function fail(msg){
+  $('#boot').innerHTML = '<div class="err">' + msg + '</div>';
+}
+
+var FILES = { kaguya:'./characters/kaguya.json', yachiyo:'./characters/yachiyo.json' };
+var ttsOn = true, target = 'kaguya', idleOn = false;
+var stages = {}, chars = {}, dlg = null;
+
+Promise.all(Object.keys(FILES).map(function(k){
+  return fetch(FILES[k], { cache:'no-store' }).then(function(r){
+    if (!r.ok) throw new Error(FILES[k] + ' → HTTP ' + r.status);
+    return r.json();
+  }).then(function(j){ return [k, j]; });
+})).then(function(pairs){
+  pairs.forEach(function(p){ chars[p[0]] = p[1]; });
+
+  /* ===== Live2D 演示（2026-11-08）=====
+     月读空间原本只有 11 层 SVG 分层（扁平色块），细节远不如 Live2D。
+     这里把项目里现成的 Cubism 4 模型接到辉夜卡上，验证「真 Live2D 舞台」管线：
+       · 点按钮 → 懒加载 pixi + cubism core + display（约 800KB，不点不下载）
+       · 成功 → 隐藏 SVG、显示 canvas，带待机动作 + 视线跟随 + 口型参数
+       · 失败 → 保留 SVG，只记一行日志，不影响对话
+     注意：这是**演示模型**（marisa），不是辉夜本人；换正式模型只改 modelUrl。 */
+  var l2dStage = null, l2dBusy = false;
+  var l2dBtn = document.getElementById('l2dBtn');
+  var l2dCanvas = document.getElementById('l2d-kaguya');
+  var l2dSvg = document.getElementById('svg-kaguya');
+  if (l2dBtn && l2dCanvas && window.Live2DStage) {
+    l2dBtn.onclick = function () {
+      if (l2dBusy) return;
+      if (l2dStage) {
+        var on = l2dCanvas.hidden;
+        l2dCanvas.hidden = !on;
+        l2dSvg.style.visibility = on ? 'hidden' : '';
+        l2dBtn.classList.toggle('on', on);
+        return;
+      }
+      l2dBusy = true;
+      l2dBtn.textContent = '⏳ 加载 Live2D…';
+      window.Live2DStage.create(l2dCanvas, {
+        base: '/amadeus/vendor/',
+        modelUrl: '/amadeus/models/atri/marisa.model3.json'
+      }).then(function (st) {
+        l2dStage = st;
+        l2dBusy = false;
+        l2dCanvas.hidden = false;
+        l2dSvg.style.visibility = 'hidden';
+        l2dBtn.textContent = '🎭 Live2D 已开';
+        l2dBtn.classList.add('on');
+        l2dCanvas.addEventListener('pointermove', function (e) {
+          var r = l2dCanvas.getBoundingClientRect();
+          st.lookAt((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1));
+        });
+        log({ who: '系统', text: 'Live2D 演示已加载（marisa 模型 · 换正式形象只需替换 model3.json）', cls: 'sys' });
+      }).catch(function (e) {
+        l2dBusy = false;
+        l2dBtn.textContent = '🎭 Live2D 演示';
+        log({ who: '系统', text: 'Live2D 加载失败，已保留 SVG 形象：' + e.message, cls: 'sys' });
+      });
+    };
+  }
+
+  ['yachiyo','kaguya'].forEach(function(id){
+    var ch = chars[id];
+    var svg = $('#svg-' + id);
+    var st = TSUKUYOMI.createStage(svg, ch);
+    stages[id] = st;
+
+    var exBox = $('#ex-' + id);
+    Object.keys(ch.expressions || {}).forEach(function(name, i){
+      var b = document.createElement('button');
+      b.className = 'chip' + (i === 0 ? ' on' : '');
+      b.textContent = ch.expressions[name].label || name;
+      b.onclick = function(){
+        Array.prototype.forEach.call(exBox.children, function(c){ c.classList.remove('on'); });
+        b.classList.add('on');
+        st.setExpression(name);
+      };
+      exBox.appendChild(b);
+    });
+
+    var moBox = $('#mo-' + id);
+    Object.keys(ch.motions || {}).forEach(function(name, i){
+      var b = document.createElement('button');
+      b.className = 'chip' + (i === 0 ? ' on' : '');
+      b.textContent = ch.motions[name].label || name;
+      b.onclick = function(){
+        Array.prototype.forEach.call(moBox.children, function(c){ c.classList.remove('on'); });
+        b.classList.add('on');
+        st.setMotion(name);
+      };
+      moBox.appendChild(b);
+    });
+  });
+
+  dlg = TSUKUYOMI.createDialog({
+    stages: stages,
+    chars: chars,
+    onSay: function(ev){
+      var bub = $('#bub-' + ev.who);
+      bub.textContent = ev.text;
+      log({ who: ev.name, cls: ev.who, text: ev.text });
+      var s = dlg.stats();
+      $('#sTurns').textContent = s.turns;
+      $('#sK').textContent = s.said.kaguya || 0;
+      $('#sY').textContent = s.said.yachiyo || 0;
+      $('#sTopic').textContent = s.lastTopic || '—';
+    }
+  });
+
+  // 视线跟随鼠标（两台舞台共享同一归一化坐标）
+  document.addEventListener('mousemove', function(e){
+    var x = (e.clientX / window.innerWidth) * 2 - 1;
+    var y = (e.clientY / window.innerHeight) * 2 - 1;
+    Object.keys(stages).forEach(function(id){ stages[id].lookAt(x, y); });
+  });
+
+  // 语音开关：关掉后只保留口型（在初始问候之前包好）
+
+  $('#send').onclick = function(){
+    var v = $('#msg').value.trim();
+    if (!v) return;
+    log({ who:'我', cls:'me', text:v });
+    $('#msg').value = '';
+    dlg.respond(target, v);
+  };
+  $('#msg').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#send').click(); });
+
+  $('#tgtToggle').onclick = function(){
+    target = target === 'kaguya' ? 'yachiyo' : 'kaguya';
+    this.textContent = '对象：' + (target === 'kaguya' ? '辉夜' : '八千代');
+  };
+  $('#duet').onclick = function(){ dlg.duet(4); };
+  $('#idle').onclick = function(){
+    idleOn = !idleOn;
+    this.classList.toggle('on', idleOn);
+    this.textContent = idleOn ? '💤 自动闲聊：开' : '💤 自动闲聊';
+    dlg.idle(idleOn);
+  };
+  $('#tts').onclick = function(){
+    ttsOn = !ttsOn;
+    this.textContent = '🔊 语音：' + (ttsOn ? '开' : '关');
+    this.classList.toggle('on', ttsOn);
+    if (!ttsOn && window.speechSynthesis) window.speechSynthesis.cancel();
+  };
+  $('#clear').onclick = function(){ $('#log').innerHTML = ''; };
+
+  // 语音关闭时以 tts:false 调用
+  ['kaguya','yachiyo'].forEach(function(id){
+    var st = stages[id];
+    var base = st.speak;
+    st.speak = function(text, o){ o = o || {}; o.tts = ttsOn ? o.tts : false; return base.call(st, text, o); };
+  });
+
+  dlg.say('yachiyo', '欢迎来到月读空间。灯光已经调好了——就等你说开始。', 'greeting');
+  setTimeout(function(){ dlg.say('kaguya', '我、我准备好了。请多指教……', 'greeting'); }, 1600);
+}).catch(function(err){
+  fail('角色包加载失败：' + err.message + '　（请通过 HTTP 打开：http://127.0.0.1:8080/lab/products/tsukuyomi/stage.html）');
+});
+})();
+</script>
+</body>
+</html>

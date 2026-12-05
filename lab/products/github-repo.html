@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="app-version" content="1.0.281">
+<title>GitHub 仓库管理 · 云同步与版本回滚</title>
+<meta name="description" content="管理作战台的 GitHub 私仓云同步：连接状态、快照容量、提交历史、版本回滚">
+<style>
+  :root{
+    --bg:#14161c; --panel:#1e212b; --panel2:#262a36; --line:rgba(255,255,255,.09);
+    --text:#e8eaef; --muted:#9aa3b5;
+    --ok:#3fd48b; --warn:#ff8c42; --danger:#ff6b6b; --blue:#5aa2ff; --teal:#4ecdc4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:14px;line-height:1.65;padding:22px 16px 70px}
+  .wrap{max-width:1000px;margin:0 auto}
+  header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+  header h1{font-size:22px;background:linear-gradient(90deg,var(--teal),var(--blue));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  header .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2 .n{color:var(--muted);font-weight:400;font-size:12.5px}
+  .hint{color:var(--muted);font-size:12.5px}
+  button{font:inherit;font-size:13px;border-radius:8px;padding:7px 14px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--text)}
+  button:hover{border-color:var(--teal)}
+  button.act{background:var(--teal);border:0;color:#0d1a18;font-weight:600}
+  button.sm{font-size:12px;padding:4px 10px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input[type=text],input[type=password],input[type=search]{font:inherit;font-size:13px;color:var(--text);
+    background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-variant-numeric:tabular-nums;word-break:break-all}
+  .badge{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:6px}
+  .b-ok{background:rgba(63,212,139,.16);color:var(--ok)}
+  .b-warn{background:rgba(255,140,66,.16);color:var(--warn)}
+  .b-bad{background:rgba(255,107,107,.16);color:var(--danger)}
+  .b-info{background:rgba(90,162,255,.16);color:var(--blue)}
+  .bar{height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;border-radius:5px;transition:width .3s}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:rgba(255,255,255,.07);
+    padding:1px 5px;border-radius:4px}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:20px 0}
+  .err{color:var(--danger);font-size:12.5px;margin-top:8px}
+  .msg{font-size:12.5px;margin-top:8px;min-height:16px}
+  .scroll{max-height:420px;overflow:auto}
+  .warnbox{background:rgba(255,140,66,.1);border-left:3px solid var(--warn);border-radius:8px;
+    padding:10px 13px;font-size:12.5px;margin-top:10px;line-height:1.7}
+</style>
+<script>window.__WB_PUBLIC__=true;</script><style>[data-private]{display:none !important}</style></head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>GitHub 仓库管理</h1>
+      <div class="sub">作战台云同步的仓库侧：连接状态 · 快照容量 · 提交历史 · 版本回滚</div>
+    </div>
+    <div class="row" style="flex:0 0 auto">
+      <button id="btnRefresh">刷新</button>
+    </div>
+  </header>
+
+  <!-- 1. 连接 -->
+  <div class="card">
+    <h2>连接 <span class="n">读 index.html 里 cloud-sync.js 保存的同一组配置</span></h2>
+    <div id="connBox"><div class="empty">检查中…</div></div>
+  </div>
+
+  <!-- 2. 同步仓库 -->
+  <div class="card">
+    <h2>同步仓库 <span class="n">snapshot.json · Contents API 单文件上限 1MB</span></h2>
+    <div id="repoBox"><div class="empty">—</div></div>
+  </div>
+
+  <!-- 3. 版本历史 -->
+  <div class="card">
+    <h2>版本历史 <span class="n">每次推送都是一次 commit —— 这就是现成的备份</span></h2>
+    <div id="histBox"><div class="empty">—</div></div>
+  </div>
+
+  <!-- 4. 仓库清单 -->
+  <div class="card">
+    <h2>仓库清单 <span class="n">可把任意仓库设为同步目标</span></h2>
+    <div class="row" style="margin-bottom:10px">
+      <input type="search" id="repoFilter" placeholder="过滤仓库名…" style="flex:1 1 200px" aria-label="过滤仓库名">
+      <button class="sm" id="btnRepos">加载仓库</button>
+    </div>
+    <div id="listBox"><div class="empty">点「加载仓库」读取你的仓库列表</div></div>
+  </div>
+</div>
+
+<script src="../../lib/store.js?v=1.0.281"></script>
+<script>
+(function () {
+  'use strict';
+
+  // 与 lib/cloud-sync.js 共用同一组键。cloud-sync 是唯一写这些键的地方，
+  // 这里只读；除「设为同步仓库」外不改配置。
+  var LS_TK = 'wb_cloud_token';
+  var LS_RP = 'wb_cloud_repo';
+  var LS_PP = 'wb_cloud_pp';
+  var FILE = 'snapshot.json';
+  var GH = 'https://api.github.com';
+  var MAX_BYTES = 900000;   // cloud-sync 的软上限（Contents API 硬顶 1MB 减 100KB 边界）
+
+  function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function cfg() { return { tk: ls(LS_TK), repo: ls(LS_RP), pp: ls(LS_PP) }; }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.round(n / 1024 * 10) / 10 + ' KB'; }
+  function when(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso), now = Date.now(), diff = (now - d.getTime()) / 1000;
+    if (diff < 60) return '刚刚';
+    if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+    if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+    if (diff < 2592000) return Math.floor(diff / 86400) + ' 天前';
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  // ---------- GitHub API ----------
+  function headers(tk) {
+    return {
+      'Authorization': 'Bearer ' + tk,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+  }
+  function gh(path, tk) {
+    return fetch(GH + path, { headers: headers(tk), cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) throw new Error('TOKEN 无效（401）');
+      if (r.status === 403) {
+        var rem = r.headers.get('x-ratelimit-remaining');
+        throw new Error(rem === '0' ? '触发限流（403）：' + r.headers.get('x-ratelimit-reset') : '无权限（403）');
+      }
+      if (r.status === 404) return { __none: true };
+      if (!r.ok) throw new Error('GitHub ' + r.status);
+      return r.json();
+    });
+  }
+
+  // ---------- 解密（与 cloud-sync 的 envelope 格式一致：{salt,iv,ct,gz}） ----------
+  function ub64(s) {
+    s = s.replace(/\s+/g, '');
+    var bin = atob(s), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  function te(s) { return new TextEncoder().encode(s); }
+  function td(u8) { return new TextDecoder().decode(u8); }
+  function deriveKey(pp, saltU8) {
+    return crypto.subtle.importKey('raw', te(pp), 'PBKDF2', false, ['deriveKey']).then(function (km) {
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltU8, iterations: 210000, hash: 'SHA-256' },
+        km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    });
+  }
+  function gunzipBytes(u8) {
+    var ds = new DecompressionStream('gzip');
+    var w = ds.writable.getWriter(); w.write(u8); w.close();
+    return new Response(ds.readable).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  function decryptEnvelope(pp, env) {
+    return deriveKey(pp, ub64(env.salt)).then(function (key) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(env.iv) }, key, ub64(env.ct));
+    }).then(function (pt) {
+      var u8 = new Uint8Array(pt);
+      if (!env.gz) return JSON.parse(td(u8));
+      return gunzipBytes(u8).then(function (raw) { return JSON.parse(td(raw)); });
+    });
+  }
+
+  // ---------- 状态 ----------
+  var state = { user: null, rate: null, file: null, commits: [], repos: [], err: '' };
+
+  function renderConn() {
+    var box = document.getElementById('connBox');
+    var c = cfg();
+
+    if (!c.tk || !c.repo) {
+      box.innerHTML =
+        '<div class="warnbox"><b>还没有配置云同步</b><br>' +
+        '在 <code>index.html</code> 右上角点 ☁ 状态胶囊，填「仓库全名 + Fine-grained PAT + 加密密码」即可。<br>' +
+        '配置存在本机 localStorage（<code>wb_cloud_token</code> / <code>wb_cloud_repo</code> / <code>wb_cloud_pp</code>），本页读同一组键。</div>' +
+        '<div class="hint" style="margin-top:10px">本页只读配置，不会写入 token。唯一会改的是「设为同步仓库」。</div>' +
+        '<div class="hint" style="margin-top:6px">注意：localStorage 按 origin 隔离。在 <code>127.0.0.1:8080</code> 配的同步，换 <code>localhost:8080</code> 打开这里是空的 —— 用同一个地址。</div>';
+      return;
+    }
+
+    var rows = '';
+    if (state.user) {
+      rows += '<div class="k">账号</div><div class="v"><b>' + esc(state.user.login) + '</b>' +
+        (state.user.name ? ' · ' + esc(state.user.name) : '') +
+        ' <span class="badge b-ok">token 有效</span></div>';
+    } else if (state.err) {
+      rows += '<div class="k">账号</div><div class="v"><span class="badge b-bad">' + esc(state.err) + '</span></div>';
+    }
+    if (state.rate) {
+      var core = state.rate.resources && state.rate.resources.core;
+      if (core) {
+        var pct = Math.round(core.remaining / core.limit * 100);
+        rows += '<div class="k">API 配额</div><div class="v">' + core.remaining + ' / ' + core.limit +
+          ' <span class="badge ' + (pct > 30 ? 'b-ok' : pct > 10 ? 'b-warn' : 'b-bad') + '">' + pct + '%</span></div>';
+      }
+    }
+    rows += '<div class="k">同步仓库</div><div class="v"><code>' + esc(c.repo) + '</code></div>';
+    rows += '<div class="k">加密密码</div><div class="v">' +
+      (c.pp ? '<span class="badge b-ok">已配置</span>' : '<span class="badge b-bad">缺失，无法解密历史版本</span>') + '</div>';
+
+    box.innerHTML = '<div class="kv">' + rows + '</div>' +
+      (state.err ? '<div class="err">' + esc(state.err) + '</div>' : '');
+  }
+
+  function renderRepo() {
+    var box = document.getElementById('repoBox');
+    var c = cfg();
+    if (!c.tk || !c.repo) { box.innerHTML = '<div class="empty">未配置</div>'; return; }
+
+    if (!state.file) { box.innerHTML = '<div class="empty">读取中…</div>'; return; }
+
+    if (state.file.__err) {
+      box.innerHTML = '<div class="err">读取失败：' + esc(state.file.__err) + '</div>';
+      return;
+    }
+
+    if (state.file.__none) {
+      box.innerHTML = '<div class="warnbox">仓库里还没有 <code>' + FILE + '</code>。' +
+        '在 <code>index.html</code> 触发一次同步就会生成。</div>';
+      return;
+    }
+
+    var f = state.file;
+    var size = f.size || 0;
+    var pct = Math.min(100, Math.round(size / MAX_BYTES * 100));
+    var col = pct >= 90 ? 'var(--danger)' : pct >= 70 ? 'var(--warn)' : 'var(--ok)';
+
+    box.innerHTML =
+      '<div class="kv">' +
+      '<div class="k">文件</div><div class="v"><code>' + esc(f.path || FILE) + '</code></div>' +
+      '<div class="k">大小</div><div class="v">' + kb(size) + ' / 上限 ' + kb(MAX_BYTES) + '</div>' +
+      '<div class="k">最近提交</div><div class="v"><code>' + esc((f.sha || '').slice(0, 10)) + '</code></div>' +
+      '</div>' +
+      '<div class="bar"><i style="width:' + pct + '%;background:' + col + '"></i></div>' +
+      '<div class="hint">占用 ' + pct + '% —— ' +
+      (pct >= 90 ? '<span style="color:var(--danger)">接近单文件上限，清理历史数据后重新同步</span>'
+        : pct >= 70 ? '<span style="color:var(--warn)">偏大，留意增长</span>'
+          : '余量充足') + '</div>' +
+      '<div class="row" style="margin-top:12px">' +
+      '<button class="sm" id="btnGoSync">去作战台同步</button>' +
+      '<span class="hint">推送/拉取由 index.html 的 cloud-sync 负责，本页只管仓库侧</span>' +
+      '</div>';
+
+    var go = document.getElementById('btnGoSync');
+    if (go) go.onclick = function () { location.href = '../../index.html'; };
+  }
+
+  function renderHist() {
+    var box = document.getElementById('histBox');
+    var c = cfg();
+    if (!c.tk || !c.repo) { box.innerHTML = '<div class="empty">未配置</div>'; return; }
+
+    if (!state.commits.length) {
+      box.innerHTML = '<div class="empty">还没有提交记录（或仓库为空）</div>';
+      return;
+    }
+
+    var rows = state.commits.map(function (cm, i) {
+      var msg = (cm.commit && cm.commit.message) || '';
+      var date = cm.commit && cm.commit.author && cm.commit.author.date;
+      return '<tr>' +
+        '<td style="white-space:nowrap">' + when(date) + '</td>' +
+        '<td><code>' + esc(cm.sha.slice(0, 8)) + '</code></td>' +
+        '<td style="word-break:break-word">' + esc(msg.slice(0, 70)) + '</td>' +
+        '<td style="white-space:nowrap"><button class="sm" data-restore="' + esc(cm.sha) + '" data-i="' + i + '">恢复</button></td>' +
+        '</tr>';
+    }).join('');
+
+    box.innerHTML =
+      '<div class="scroll"><table><thead><tr><th>时间</th><th>提交</th><th>说明</th><th></th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>' +
+      '<div id="histMsg" class="msg"></div>';
+
+    Array.prototype.forEach.call(box.querySelectorAll('[data-restore]'), function (b) {
+      b.onclick = function () { restore(b.getAttribute('data-restore'), b); };
+    });
+  }
+
+  // 恢复旧版本。
+  //
+  // 关键：不能把 rev 写回旧值 —— cloud-sync 的裁决规则是「rev/ts 新者胜」，
+  // 写回旧 rev 会让下次拉取立刻用远端较新的版本覆盖掉刚恢复的内容。
+  // 所以恢复后的状态是一个「内容等于旧版、但 rev/ts 更新」的新快照。
+  function restore(sha, btn) {
+    var c = cfg();
+    var msg = document.getElementById('histMsg');
+    if (!c.pp) { msg.className = 'err'; msg.textContent = '没有加密密码，无法解密历史版本'; return; }
+
+    btn.disabled = true;
+    msg.className = 'msg'; msg.style.color = 'var(--muted)';
+    msg.textContent = '读取 ' + sha.slice(0, 8) + ' …';
+
+    gh('/repos/' + c.repo + '/contents/' + FILE + '?ref=' + sha, c.tk).then(function (j) {
+      if (j.__none) throw new Error('该提交里没有 ' + FILE);
+      var text = j.content && j.encoding !== 'none' ? td(ub64(j.content)) : null;
+      if (!text) throw new Error('文件过大，无法用 Contents API 读取（>1MB）');
+      var env = JSON.parse(text);
+      msg.textContent = '解密中…';
+      return decryptEnvelope(c.pp, env).then(function (snap) {
+        var cur = (window.WBStore && WBStore.raw()) || {};
+        var curRev = cur.rev || 0;
+        var newRev = Math.max(curRev, snap.rev || 0) + 1;
+        var dataKeys = Object.keys(snap.data || {}).length;
+        var legacyKeys = Object.keys(snap.legacy || {}).length;
+
+        msg.className = 'msg';
+        msg.style.color = 'var(--text)';
+        msg.innerHTML =
+          '<div class="warnbox" style="margin-top:8px">' +
+          '<b>要恢复到 rev ' + esc(snap.rev) + ' 吗？</b><br>' +
+          '该版本时间：' + esc(snap.ts ? new Date(snap.ts).toLocaleString() : '未知') + '<br>' +
+          '数据：' + dataKeys + ' 个命名空间 · ' + legacyKeys + ' 个旧键<br>' +
+          '当前本地 rev：' + curRev + ' → 恢复后写成 rev ' + newRev + '<br><br>' +
+          '<b style="color:var(--warn)">这会覆盖当前本地数据。</b>' +
+          'rev 会调高而不是调回，否则下次云同步会立刻把旧版本又覆盖回去。' +
+          '<div class="row" style="margin-top:10px">' +
+          '<button class="act sm" id="btnDoRestore">确认恢复</button>' +
+          '<button class="sm" id="btnCancelRestore">取消</button>' +
+          '</div></div>';
+
+        document.getElementById('btnCancelRestore').onclick = function () {
+          btn.disabled = false;
+          msg.innerHTML = '';
+        };
+        document.getElementById('btnDoRestore').onclick = function () {
+          try {
+            var root = (window.WBStore && WBStore.raw()) || {};
+            root.data = snap.data || {};
+            root.legacy = snap.legacy || {};
+            root.schemaVersion = snap.schemaVersion || root.schemaVersion || 1;
+            root.rev = newRev;
+            root.ts = Date.now();
+            localStorage.setItem('wb_store', JSON.stringify(root));
+            msg.className = 'msg';
+            msg.style.color = 'var(--ok)';
+            msg.textContent = '已恢复为 rev ' + newRev + '，3 秒后回到作战台…';
+            setTimeout(function () { location.href = '../../index.html'; }, 3000);
+          } catch (e) {
+            msg.className = 'err';
+            msg.textContent = '写回失败：' + e.message;
+            btn.disabled = false;
+          }
+        };
+      });
+    }).catch(function (e) {
+      msg.className = 'err';
+      msg.textContent = '恢复失败：' + (e && e.message || e);
+      btn.disabled = false;
+    });
+  }
+
+  function renderList() {
+    var box = document.getElementById('listBox');
+    if (!state.repos.length) { box.innerHTML = '<div class="empty">点「加载仓库」读取你的仓库列表</div>'; return; }
+
+    var kw = (document.getElementById('repoFilter').value || '').trim().toLowerCase();
+    var cur = cfg().repo;
+    var list = state.repos.filter(function (r) {
+      return !kw || r.full_name.toLowerCase().indexOf(kw) >= 0 || (r.description || '').toLowerCase().indexOf(kw) >= 0;
+    });
+
+    if (!list.length) { box.innerHTML = '<div class="empty">没有匹配的仓库</div>'; return; }
+
+    var rows = list.map(function (r) {
+      var isCur = r.full_name === cur;
+      return '<tr>' +
+        '<td><code>' + esc(r.full_name) + '</code>' +
+        (r.private ? ' <span class="badge b-info">私密</span>' : ' <span class="badge b-ok">公开</span>') +
+        (isCur ? ' <span class="badge b-warn">当前同步目标</span>' : '') +
+        (r.description ? '<div class="hint" style="margin-top:2px">' + esc(r.description.slice(0, 70)) + '</div>' : '') +
+        '</td>' +
+        '<td style="white-space:nowrap">' + kb((r.size || 0) * 1024) + '</td>' +
+        '<td style="white-space:nowrap">' + when(r.pushed_at) + '</td>' +
+        '<td style="white-space:nowrap">' +
+        (isCur ? '' : '<button class="sm" data-use="' + esc(r.full_name) + '">设为同步仓库</button>') +
+        '</td></tr>';
+    }).join('');
+
+    box.innerHTML = '<div class="scroll"><table><thead><tr><th>仓库</th><th>大小</th><th>最近推送</th><th></th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div><div id="listMsg" class="msg"></div>' +
+      '<div class="hint" style="margin-top:8px">Fine-grained PAT 只能看到「被授权」的仓库；列表为空通常是 token 没勾选该仓库的 Contents 权限，而不是仓库不存在。</div>';
+
+    Array.prototype.forEach.call(box.querySelectorAll('[data-use]'), function (b) {
+      b.onclick = function () {
+        var name = b.getAttribute('data-use');
+        var msg = document.getElementById('listMsg');
+        msg.style.color = 'var(--warn)';
+        msg.textContent = '确认把同步目标改为 ' + name + ' ？（加密密码不变，旧仓库的数据不会自动迁移）';
+        b.textContent = '确认';
+        b.onclick = function () {
+          try {
+            localStorage.setItem(LS_RP, name);
+            msg.style.color = 'var(--ok)';
+            msg.textContent = '已切换到 ' + name + '。回作战台刷新后生效。';
+            load();
+          } catch (e) {
+            msg.style.color = 'var(--danger)';
+            msg.textContent = '写入失败：' + e.message;
+          }
+        };
+      };
+    });
+  }
+
+  // ---------- 加载 ----------
+  function load() {
+    var c = cfg();
+    state.err = '';
+    renderConn();
+    renderRepo();
+    renderHist();
+    if (!c.tk || !c.repo) { renderList(); return; }
+
+    gh('/user', c.tk).then(function (u) { state.user = u; renderConn(); })
+      .catch(function (e) { state.err = e.message; renderConn(); });
+
+    gh('/rate_limit', c.tk).then(function (r) { state.rate = r; renderConn(); })
+      .catch(function () {});
+
+    gh('/repos/' + c.repo + '/contents/' + FILE, c.tk).then(function (f) {
+      state.file = f;
+      renderRepo();
+    }).catch(function (e) {
+      // 404 已被 gh() 转成 {__none:true}；走到这里说明是真错误（网络/权限/限流）
+      state.file = { __err: e.message };
+      renderRepo();
+    });
+
+    gh('/repos/' + c.repo + '/commits?path=' + encodeURIComponent(FILE) + '&per_page=20', c.tk)
+      .then(function (list) { state.commits = Array.isArray(list) ? list : []; renderHist(); })
+      .catch(function () { state.commits = []; renderHist(); });
+  }
+
+  document.getElementById('btnRefresh').onclick = load;
+
+  document.getElementById('btnRepos').onclick = function () {
+    var c = cfg();
+    var box = document.getElementById('listBox');
+    if (!c.tk) { box.innerHTML = '<div class="empty">未配置 token</div>'; return; }
+    box.innerHTML = '<div class="empty">加载中…</div>';
+    gh('/user/repos?sort=pushed&per_page=100&affiliation=owner', c.tk).then(function (list) {
+      state.repos = Array.isArray(list) ? list : [];
+      renderList();
+    }).catch(function (e) {
+      box.innerHTML = '<div class="err">加载失败：' + esc(e.message) + '</div>';
+    });
+  };
+
+  document.getElementById('repoFilter').oninput = renderList;
+
+  // 本页不显示 cloud-sync 的状态胶囊（它在 index.html 才需要）
+  (function hidePill() {
+    var n = 0;
+    var t = setInterval(function () {
+      var p = document.getElementById('wbCloudPill');
+      if (p) { p.style.display = 'none'; clearInterval(t); }
+      if (++n > 20) clearInterval(t);
+    }, 100);
+  })();
+
+  load();
+})();
+</script>
+</body>
+</html>

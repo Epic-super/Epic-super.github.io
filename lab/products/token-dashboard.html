@@ -1,0 +1,254 @@
+<!doctype html><html lang="zh-CN"><head>
+<link rel="icon" type="image/png" href="../../assets/pwa/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Token 数据驾驶舱</title>
+
+<link rel="canonical" href="https://epic-super.github.io/lab/products/token-dashboard.html">
+<meta name="description" content="Token 数据驾驶舱 · 小待：DSH 会话日志自动采集的真实 token 用量与费用——平台/模型/项目排行、日曲线、缓存命中率。">
+<!--
+  2026-11-08 重做（1.0.270）：
+  旧版只 fetch http://127.0.0.1:8780/api/health 然后 iframe 内嵌 —— 服务没开就是一页"未启动"提示，
+  从作战台点进来永远看不到数。现在三级降级：
+    ① 8780 服务在线  → 直接读 /api/summary（可切 日/周/月/年/全部）
+    ② 服务没开        → 读同目录静态快照 token-dashboard-data.json（collect.py 生成，含 日/周/月/年/全部 五套汇总）
+    ③ 都没有          → 给启动命令
+  数据来自 tools/token-dashboard/collect.py 扫描 ~/.dsh/sessions 里每条 assistant/message 的真实 usage。
+-->
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--panel2:#1d222b;--line:#2a2f3a;--line2:#3a4250;--txt:#e6e8ec;--sub:#9aa3b2;--teal:#4ecdc4;--gold:#f0b429;--green:#3ecf8e;--blue:#5b8cff;--violet:#a78bfa;--red:#f87171;--r:14px;--rs:10px}
+html[data-theme="light"]{--bg:#f4f7f8;--panel:#fff;--panel2:#eaf1f3;--line:#dbe6e9;--line2:#c2d2d8;--txt:#16221f;--sub:#587078;--teal:#0d9488;--gold:#8a6608;--green:#12945f;--blue:#3b6ae0;--violet:#7c5ce0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:22px 14px 40px;-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto}
+h1{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+h1 .v{font-size:11.5px;font-weight:700;color:var(--sub);border:1px solid var(--line2);border-radius:999px;padding:2px 9px}
+.sub{color:var(--sub);font-size:12.5px;margin:5px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:800;border:1px solid var(--line2);color:var(--sub)}
+.pill.live{color:var(--green);border-color:var(--green)}
+.pill.snap{color:var(--gold);border-color:var(--gold)}
+.pill.gate{color:var(--red);border-color:var(--red)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:720px){.hero{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--rs);padding:12px 14px}
+.stat b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.stat small{color:var(--sub);font-size:11.5px}
+.stat.t b{color:var(--teal)}.stat.g b{color:var(--gold)}.stat.b b{color:var(--blue)}
+.meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--sub)}
+.meta b{color:var(--txt);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 0}
+.tab{border:1.5px solid var(--line2);background:var(--panel);color:var(--sub);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:800;cursor:pointer;transition:.15s}
+.tab.on{border-color:var(--teal);color:var(--teal);background:rgba(78,205,196,.1)}
+.tab[disabled]{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+h2{margin:0 0 10px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+h2 span{font-size:11px;font-weight:700;color:var(--sub)}
+.row{display:grid;grid-template-columns:1fr 92px 54px;gap:9px;align-items:center;margin:7px 0;font-size:12.5px}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt)}
+.row .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--txt);font-weight:700}
+.row .pc{text-align:right;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.track{grid-column:1/2;height:6px;border-radius:999px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.rowwrap{margin:0 0 10px}
+.rowwrap .top{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}
+.rowwrap .top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowwrap .top .val{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.rowwrap .track{height:7px;margin-top:5px;grid-column:auto}
+.chart{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:6px;padding-top:4px}
+.chart .bar{flex:1;min-width:2px;background:linear-gradient(180deg,var(--teal),rgba(78,205,196,.25));border-radius:3px 3px 0 0;position:relative;cursor:default}
+.chart .bar:hover{background:var(--gold)}
+.chart-x{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub);margin-top:5px}
+.code{font-family:ui-monospace,Consolas,monospace;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;color:var(--teal);font-size:12px;overflow-x:auto;white-space:pre;margin:9px 0}
+.btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d9e8d,var(--teal));color:#08120f;border:none;border-radius:9px;padding:8px 15px;font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line2)}
+.empty{padding:16px;text-align:center;color:var(--sub);font-size:12.5px}
+ul.tips{margin:8px 0 0;padding-left:18px;color:var(--sub);font-size:12.5px}
+ul.tips li{margin:4px 0}
+footer{color:var(--sub);font-size:11.5px;text-align:center;margin-top:20px;line-height:1.9}
+kbd{font-family:ui-monospace,Consolas,monospace;background:var(--panel2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11.5px}
+</style><script>window.__WB_PUBLIC__=true;</script><style>[data-private]{display:none !important}</style></head><body><main>
+
+<header>
+  <h1>📊 Token 数据驾驶舱 <span class="v" id="mode">检测中…</span></h1>
+  <p class="sub">本机 DSH 会话日志自动采集 · 真实 usage 逐条汇总 · 数据不上传</p>
+</header>
+
+<div class="hero" id="hero"></div>
+<div class="meta" id="meta"></div>
+
+<div class="tabs" id="tabs">
+  <button class="tab" data-p="day">日</button>
+  <button class="tab" data-p="week">周</button>
+  <button class="tab" data-p="month">月</button>
+  <button class="tab" data-p="year">年</button>
+  <button class="tab on" data-p="all">全部</button>
+</div>
+
+<div class="grid">
+  <section class="box"><h2>平台消耗 <span id="pcount"></span></h2><div id="plats" class="empty">加载中…</div></section>
+  <section class="box"><h2>模型消耗 <span id="mcount"></span></h2><div id="models" class="empty">加载中…</div></section>
+</div>
+
+<section class="box"><h2>日消耗曲线 <span id="dcnt"></span></h2><div id="chart" class="chart"></div><div class="chart-x" id="chartx"></div></section>
+
+<section class="box"><h2>项目维度 <span>按会话 cwd 聚合</span></h2><div id="projects" class="empty">加载中…</div></section>
+
+<section class="box" id="gate" style="display:none">
+  <h2>本地采集服务未启动</h2>
+  <p class="sub">驾驶舱有两种数据通道：8780 本地服务（可切周期、可导入）或同目录静态快照。当前两者都没拿到。</p>
+  <div class="code"><本地路径></div>
+  <p class="sub">或手动：<kbd>cd wb-site\tools\token-dashboard</kbd> → <kbd>python collect.py</kbd> → <kbd>python server.py --port 8780</kbd></p>
+  <ul class="tips">
+    <li><b>collect.py</b> 扫 <kbd>~/.dsh/sessions</kbd> 里每条 assistant 消息的 usage，增量写 data.json（首次全量约 3 秒）</li>
+    <li><b>server.py</b> 起服务后每 300 秒自动增量采集，关掉服务也不影响已采集的数据</li>
+    <li>快照 <b>token-dashboard-data.json</b> 与本页同目录，塔台/GitHub Pages 都能直接读，不需要服务</li>
+  </ul>
+</section>
+
+<footer>
+  数据口径：input（未命中缓存输入）+ output（输出）+ cache_read（缓存命中）＝ total；费用需在 <b>prices.json</b> 配单价（¥/百万 token）后才有值<br>
+  采集器 <b>tools/token-dashboard/collect.py</b> · 服务 <b>tools/token-dashboard/server.py</b> · 快照 <b>token-dashboard-data.json</b>
+</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var API='http://127.0.0.1:8780';
+var $=function(s){return document.querySelector(s)};
+var period='all', mode='none';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){
+  n=Number(n)||0;
+  if(n>=1e8) return (n/1e8).toFixed(2)+' 亿';
+  if(n>=1e4) return (n/1e4).toFixed(2)+' 万';
+  return n.toLocaleString('zh-CN');
+}
+function num(n){return (Number(n)||0).toLocaleString('zh-CN')}
+
+function renderHero(s){
+  var hit = s.total_tokens ? (s.cache_read_tokens/s.total_tokens*100).toFixed(1) : '0.0';
+  $('#hero').innerHTML =
+    '<div class="stat t"><b>'+fmt(s.total_tokens)+'</b><small>总 Token</small></div>'+
+    '<div class="stat b"><b>'+fmt(s.input_tokens)+'</b><small>输入（未命中缓存）</small></div>'+
+    '<div class="stat g"><b>'+fmt(s.output_tokens)+'</b><small>输出</small></div>'+
+    '<div class="stat"><b>'+hit+'%</b><small>缓存命中占比 · '+fmt(s.cache_read_tokens)+'</small></div>';
+  var cost = Number(s.cost_cny)||0;
+  $('#meta').innerHTML =
+    '<span>请求 <b>'+num(s.requests)+'</b></span>'+
+    '<span>活跃天数 <b>'+num(s.active_days)+'</b></span>'+
+    '<span>日均 <b>'+fmt(s.avg_daily)+'</b></span>'+
+    '<span>费用 <b>'+(cost>0?'¥'+cost.toFixed(2):'—')+'</b></span>'+
+    (s.since?'<span>统计起 <b>'+esc(s.since)+'</b></span>':'')+
+    (s.updated?'<span>数据更新 <b>'+esc(s.updated)+'</b></span>':'');
+}
+
+function bars(box, list, showShare){
+  if(!list || !list.length){ box.className='empty'; box.textContent='暂无数据'; return }
+  box.className='';
+  var max=0; list.forEach(function(x){ if(x.tokens>max) max=x.tokens });
+  box.innerHTML = list.map(function(x){
+    var pct = max ? (x.tokens/max*100) : 0;
+    return '<div class="rowwrap"><div class="top"><span class="nm" title="'+esc(x.name)+'">'+esc(x.name)+'</span>'+
+      '<span class="val">'+fmt(x.tokens)+(showShare&&x.share!=null?' · '+x.share+'%':'')+'</span></div>'+
+      '<div class="track"><i style="width:'+pct.toFixed(1)+'%"></i></div></div>';
+  }).join('');
+}
+
+function chart(daily){
+  var box=$('#chart'), ax=$('#chartx');
+  if(!daily || !daily.length){ box.innerHTML='<div class="empty" style="width:100%">暂无数据</div>'; ax.innerHTML=''; $('#dcnt').textContent=''; return }
+  var max=0; daily.forEach(function(d){ if(d.tokens>max) max=d.tokens });
+  box.innerHTML = daily.map(function(d){
+    var h = max ? Math.max(2, d.tokens/max*100) : 2;
+    return '<div class="bar" style="height:'+h.toFixed(1)+'%" title="'+esc(d.date)+' · '+num(d.tokens)+' tokens"></div>';
+  }).join('');
+  ax.innerHTML = '<span>'+esc(daily[0].date)+'</span><span>'+esc(daily[daily.length-1].date)+'</span>';
+  $('#dcnt').textContent = daily.length+' 天';
+}
+
+function render(s, opt){
+  mode = opt.mode;
+  renderHero(s);
+  bars($('#plats'), s.platforms, true);
+  bars($('#models'), s.models, false);
+  bars($('#projects'), s.projects, false);
+  $('#pcount').textContent = (s.platforms||[]).length+' 个';
+  $('#mcount').textContent = (s.models||[]).length+' 个';
+  chart(s.daily);
+  var pill=$('#mode');
+  if(mode==='live'){
+    pill.className='pill live'; pill.innerHTML='<i class="dot"></i>8780 服务在线';
+    document.querySelectorAll('#tabs .tab').forEach(function(t){ t.disabled=false });
+  }else{
+    pill.className='pill snap'; pill.innerHTML='<i class="dot"></i>静态快照 · '+esc(opt.updated||'');
+    document.querySelectorAll('#tabs .tab').forEach(function(t){ t.disabled=false });
+  }
+  $('#gate').style.display='none';
+}
+
+function gate(){
+  mode='none';
+  var pill=$('#mode'); pill.className='pill gate'; pill.innerHTML='<i class="dot"></i>无数据';
+  $('#hero').innerHTML=''; $('#meta').innerHTML='';
+  $('#plats').className='empty'; $('#plats').textContent='—';
+  $('#models').className='empty'; $('#models').textContent='—';
+  $('#projects').className='empty'; $('#projects').textContent='—';
+  $('#chart').innerHTML=''; $('#chartx').innerHTML='';
+  $('#gate').style.display='block';
+  document.querySelectorAll('#tabs .tab').forEach(function(t){ t.disabled = t.getAttribute('data-p')!=='all' });
+}
+
+function loadLive(){
+  return fetch(API+'/api/summary?period='+period, {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw 0; return r.json() })
+    .then(function(s){
+      if(!s || typeof s.total_tokens!=='number') throw 0;
+      render(s,{mode:'live'});
+      return true;
+    });
+}
+var snapData=null;
+function loadSnap(){
+  return fetch('token-dashboard-data.json', {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw 0; return r.json() })
+    .then(function(j){
+      if(!j || !j.summary) throw 0;
+      snapData=j;
+      var s=(j.periods && j.periods[period]) || j.summary;
+      s.updated = j.generated_at;
+      render(s,{mode:'snap', updated:j.generated_at});
+      return true;
+    });
+}
+
+function boot(){
+  loadLive().catch(function(){ return loadSnap() }).catch(function(){ gate() });
+}
+
+document.querySelectorAll('#tabs .tab').forEach(function(t){
+  t.onclick=function(){
+    if(t.disabled) return;
+    document.querySelectorAll('#tabs .tab').forEach(function(x){ x.classList.remove('on') });
+    t.classList.add('on');
+    period = t.getAttribute('data-p');
+    if(mode==='live'){ loadLive().catch(function(){ loadSnap().catch(gate) }) }
+    else if(mode==='snap' && snapData){
+      var s=(snapData.periods && snapData.periods[period]) || snapData.summary;
+      if(s){ render(s,{mode:'snap', updated:snapData.generated_at}) }
+    }
+  };
+});
+
+/* 主题跟随主站 */
+try{
+  var st=null;
+  try{ var raw=localStorage.getItem('wb_store'); if(raw){var o=JSON.parse(raw); if(o&&o.data&&o.data.theme) st=o.data.theme} }catch(e){}
+  if(!st){ try{ st=localStorage.getItem('wb_hub_theme') }catch(e){} }
+  if(st==='dark'||st==='light') document.documentElement.setAttribute('data-theme',st);
+  else if(st==='auto'||!st){ if(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.setAttribute('data-theme','light') }
+}catch(e){}
+
+boot();
+})();
+</script></body></html>

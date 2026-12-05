@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="app-version" content="1.0.281">
+<title>AI 编程自省 · 盲区账本</title>
+<meta name="description" content="AI 编程自省 ・ 小待 — 错误识别装置：记录你猜错的地方">
+<style>
+  :root{
+    --bg:#14161c; --panel:#1e212b; --panel2:#262a36;
+    --text:#e8eaef; --muted:#9aa3b5; --line:rgba(255,255,255,.09);
+    --ok:#3fd48b; --warn:#ff8c42; --danger:#ff6b6b; --blue:#5aa2ff; --teal:#4ecdc4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:14px;line-height:1.65;padding:22px 16px 70px}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+  header h1{font-size:22px;background:linear-gradient(90deg,var(--teal),var(--blue));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  header .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .hint{color:var(--muted);font-size:12.5px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{color:var(--muted);font-weight:400;font-size:12.5px}
+
+  /* 指标条 */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .stat .k{color:var(--muted);font-size:12px}
+  .stat .v{font-size:24px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:12px;font-weight:400;color:var(--muted);margin-left:3px}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{font:inherit;font-size:13.5px;padding:8px 15px;border-radius:9px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+  .tabs button[aria-selected=true]{background:var(--panel2);border-color:var(--teal);color:var(--teal);font-weight:600}
+  .tab{display:none} .tab.on{display:block}
+
+  /* form */
+  label.f{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 5px}
+  input[type=text],textarea,select{width:100%;font:inherit;font-size:13.5px;color:var(--text);
+    background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  textarea{min-height:64px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 200px}
+  button.act{font:inherit;font-size:13.5px;font-weight:600;border:0;border-radius:8px;
+    padding:9px 18px;cursor:pointer;background:var(--teal);color:#0d1a18}
+  button.ghost{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;
+    padding:7px 13px;cursor:pointer;background:transparent;color:var(--text)}
+  button.mini{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:7px;
+    padding:4px 9px;cursor:pointer;background:transparent;color:var(--muted)}
+  button.mini:hover{color:var(--text);border-color:var(--teal)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;
+    cursor:pointer;color:var(--muted);background:transparent}
+  .chip[aria-pressed=true]{color:#0d1a18;font-weight:600;border-color:transparent}
+
+  /* 盲区分布 */
+  .bars{margin-top:6px}
+  .bar{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:12.5px}
+  .bar .name{width:96px;color:var(--muted);flex:0 0 auto}
+  .bar .track{flex:1;height:9px;background:var(--panel2);border-radius:5px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:5px}
+  .bar .num{width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+  /* 记录列表 */
+  .entry{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:9px;background:var(--panel2)}
+  .entry .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .entry .sym{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--text);word-break:break-word}
+  .entry .meta{color:var(--muted);font-size:11.5px;white-space:nowrap;flex:0 0 auto}
+  .entry .actual{margin-top:8px;padding-left:10px;border-left:2px solid var(--teal);font-size:13px}
+  .entry .lesson{margin-top:7px;font-size:12.5px;color:var(--warn)}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;margin-right:6px}
+  .tag.me{background:rgba(63,212,139,.16);color:var(--ok)}
+  .tag.ai{background:rgba(90,162,255,.16);color:var(--blue)}
+  .tag.none{background:rgba(255,107,107,.16);color:var(--danger)}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:22px 0}
+
+  /* 陷阱清单 */
+  .trap{border-left:3px solid var(--danger);background:var(--panel2);border-radius:8px;padding:11px 14px;margin-bottom:9px}
+  .trap b{color:var(--danger)}
+  .trap code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:rgba(255,255,255,.07);
+    padding:1px 5px;border-radius:4px}
+  .trap .why{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .drill-q{background:var(--panel2);border-radius:9px;padding:13px 15px;
+    font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+  .reveal{background:rgba(78,205,196,.1);border-left:3px solid var(--teal);border-radius:8px;
+    padding:11px 14px;margin-top:12px;font-size:13px}
+  .kbd{font-family:ui-monospace,Consolas,monospace;background:rgba(255,255,255,.08);
+    padding:1px 5px;border-radius:4px;font-size:12px}
+  /* 必读门禁 */
+  .pri{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:8px;
+    background:var(--panel2);margin-bottom:6px;font-size:13px;flex-wrap:wrap}
+  .pri .p{font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;width:46px;flex:0 0 auto}
+  .pri .g{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;flex:0 0 190px}
+  .pri .w{color:var(--muted);font-size:12px;flex:1 1 200px}
+  .blindcat{margin-bottom:10px}
+  .blindcat .bc-h{font-size:13.5px;font-weight:600;margin-bottom:2px}
+  .chk-list{list-style:none;padding:0;margin:6px 0 0}
+  .chk-list li{font-size:12.5px;color:var(--muted);padding:3px 0 3px 18px;position:relative}
+  .chk-list li:before{content:'☐';position:absolute;left:0;color:var(--teal)}
+/* ===== 2026-11-08 · 开发行为自省（数据驱动，不是手填）=====
+   开发侧：tools/token-dashboard/selfaudit.py 生成的 selfaudit.json
+   学习侧：页面运行时直接读 localStorage（打卡/题库/任务），所以改一条数据这里立刻变 */
+.aud{display:flex;flex-direction:column;gap:9px}
+.aud-item{border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.aud-item .hd{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600}
+.aud-item .hd .v{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+.aud-item .th{font-size:11.5px;color:var(--muted);margin-top:3px}
+.aud-item .ins{font-size:12.5px;margin-top:6px;line-height:1.65}
+.aud-item .act{font-size:12.5px;margin-top:7px;padding:7px 10px;border-left:2px solid currentColor;border-radius:0 6px 6px 0;background:rgba(127,127,127,.08)}
+.st-g{color:#3ecf8e}.st-w{color:#f0b429}.st-b{color:#f87171}
+.aud-track{height:7px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden;margin-top:7px}
+.aud-track i{display:block;height:100%;border-radius:99px}
+.aud-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}
+.aud-kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.aud-kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.3}
+.aud-kpi small{color:var(--muted);font-size:11px}
+.aud-trend{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:8px}
+.aud-trend i{flex:1;max-width:22px;min-width:3px;border-radius:2px 2px 0 0;background:linear-gradient(180deg,#4ecdc4,rgba(78,205,196,.18))}
+.aud-x{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:4px}
+</style>
+<script>window.__WB_PUBLIC__=true;</script><style>[data-private]{display:none !important}</style></head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AI 编程自省</h1>
+      <div class="sub">错误识别装置 · 记录你猜错的地方 —— 那才是真正的学习信号</div>
+    </div>
+    <div class="row" style="flex:0 0 auto;gap:8px">
+      <button class="ghost" id="btnExport">导出</button>
+      <button class="ghost" id="btnImport">导入</button>
+      <input type="file" id="fileImport" accept=".json" aria-label="导入 JSON 备份文件" hidden>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="ledger" aria-selected="true">盲区账本</button>
+    <button role="tab" data-tab="drill" aria-selected="false">猜报错训练</button>
+    <button role="tab" data-tab="priority" aria-selected="false">必读门禁</button>
+    <button role="tab" data-tab="trap" aria-selected="false">AI 陷阱清单</button>
+<button role="tab" data-tab="audit" aria-selected="false">开发行为自省</button>
+  </div>
+
+  <!-- ========== 账本 ========== -->
+  <section class="tab on" id="tab-ledger">
+    <div class="card">
+      <h2>盲区分布 <span class="n">我猜错的次数，最长的就是你最不敏感的类别</span></h2>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card">
+      <h2>记一条 <span class="n">现象 → 我的猜测 → 实际原因</span></h2>
+
+      <label class="f" for="fSym">现象（报错原文 / 异常行为）</label>
+      <textarea id="fSym" placeholder="例：PowerShell 报错「无法将“try”项识别为 cmdlet」"></textarea>
+
+      <label class="f">我的猜测（最多 3 条，按确信度排序）</label>
+      <input type="text" id="g1" aria-label="猜测 1，最可能的原因" placeholder="1. 最可能的原因">
+      <input type="text" id="g2" aria-label="猜测 2，次可能" placeholder="2. 次可能" style="margin-top:6px">
+      <input type="text" id="g3" aria-label="猜测 3，备选" placeholder="3. 备选" style="margin-top:6px">
+
+      <label class="f" for="fActual">实际原因（查清后填）</label>
+      <textarea id="fActual" placeholder="例：PowerShell 5.1 里 try/catch 是语句块，不能放在表达式位置求值"></textarea>
+
+      <label class="f">谁先猜对</label>
+      <div class="chips" id="winnerChips">
+        <button class="chip" data-w="me" aria-pressed="false">我先猜对</button>
+        <button class="chip" data-w="ai" aria-pressed="false">AI 先猜对</button>
+        <button class="chip" data-w="none" aria-pressed="false">都没猜对</button>
+      </div>
+
+      <label class="f">错误类别</label>
+      <div class="chips" id="catChips"></div>
+
+      <label class="f" for="fLesson">一句话教训（可选）</label>
+      <input type="text" id="fLesson" placeholder="例：中文里不要用 \b 词边界">
+
+      <div class="row" style="margin-top:14px">
+        <button class="act" id="btnAdd" style="flex:0 0 auto">存进账本</button>
+        <span class="hint" id="addHint"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>账本 <span class="n" id="ledgerCount"></span></h2>
+      <div id="ledgerList"></div>
+    </div>
+  </section>
+
+  <!-- ========== 训练 ========== -->
+  <section class="tab" id="tab-drill">
+    <div class="card">
+      <h2>猜报错训练 <span class="n">先自己写假设，再揭晓；猜错自动进账本</span></h2>
+      <div class="hint" id="drillMeta"></div>
+      <div class="drill-q" id="drillQ" style="margin-top:10px"></div>
+
+      <label class="f">我的猜测（写 3 条，别偷看答案）</label>
+      <input type="text" id="d1" aria-label="训练猜测 1" placeholder="1.">
+      <input type="text" id="d2" aria-label="训练猜测 2" placeholder="2." style="margin-top:6px">
+      <input type="text" id="d3" aria-label="训练猜测 3" placeholder="3." style="margin-top:6px">
+
+      <div class="row" style="margin-top:12px">
+        <button class="act" id="btnReveal" style="flex:0 0 auto">揭晓答案</button>
+        <button class="ghost" id="btnNextDrill" style="flex:0 0 auto">换一题</button>
+      </div>
+
+      <div id="drillAnswer"></div>
+    </div>
+  </section>
+
+  <!-- ========== 必读门禁（层4 打通） ========== -->
+  <section class="tab" id="tab-priority">
+    <div class="card">
+      <h2>必读门禁 <span class="n">按你的盲区排序 · 数据来自 slopgate 层4</span></h2>
+      <div class="hint" style="line-height:1.9">
+        逻辑：账本记录「我猜错的类别」→ 每个门禁映射到一个类别 → <b>你越盲的类别，它的门禁优先级越高</b>。<br>
+        这样门禁列表不再是平均用力：报出问题时，先读排在前面的那几条。
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="act" id="btnPri" style="flex:0 0 auto">拉取排序</button>
+        <button class="ghost" id="btnSync" style="flex:0 0 auto">全量同步本地记录</button>
+        <span class="hint" id="priStat" style="align-self:center"></span>
+      </div>
+      <div id="priOut"></div>
+    </div>
+  </section>
+
+  <!-- ========== 陷阱 ========== -->
+  <section class="tab" id="tab-trap">
+    <div class="card">
+      <h2>AI 修 bug 的三种"治症不治因" <span class="n">看到这三招，说明它没理解原因</span></h2>
+      <div class="trap"><b>① 加 try/catch 吞掉</b><div class="why">报错消失了，故障还在。判断依据：它有没有说清"为什么会有这个异常"。</div></div>
+      <div class="trap"><b>② 加 <code>as any</code> / <code>!</code> / <code>@ts-ignore</code></b><div class="why">编译过了，运行时炸。类型错误是信息，压掉它就等于丢掉信息。</div></div>
+      <div class="trap"><b>③ 加 <code>sleep</code> / 加重试</b><div class="why">概率降低，没解决竞态。真正的修复要说清"谁和谁在竞争什么"。</div></div>
+    </div>
+
+    <div class="card">
+      <h2>我在真实项目里踩过的坑 <span class="n">这些坑 AI 也犯过，且"想"的时候想不到</span></h2>
+      <div id="trapList"></div>
+    </div>
+
+    <div class="card">
+      <h2>30 秒判断法 <span class="n">能说出「这不对」的标准</span></h2>
+      <div class="hint" style="line-height:2">
+        看到 AI 的产出，先问三个问题：<br>
+        1. <b>它跑过吗？</b>有没有可复现的命令 + 输出（不是"看起来对"）<br>
+        2. <b>失败会怎样？</b>这段代码坏掉时，有没有人能知道（空 catch 就没有）<br>
+        3. <b>它动了谁？</b>这次改动牵连哪些调用方 / 数据 / 缓存
+      </div>
+    </div>
+  </section>
+
+<!-- ========== 开发行为自省（数据驱动 · 自动更新） ========== -->
+<section class="tab" id="tab-audit">
+<div class="card">
+  <h2>开发行为分 <span class="n" id="auditAt">开发侧 selfaudit.json × 学习侧本机数据</span></h2>
+  <div class="aud-kpis" id="auditKpis"></div>
+  <div id="auditVerdict" style="margin-top:12px;font-size:13.5px;line-height:1.75"></div>
+</div>
+
+<div class="card">
+  <h2>八项体检 <span class="n">阈值 + 证据 + 处方；数据一变，结论跟着变</span></h2>
+  <div class="aud" id="auditMetrics"></div>
+</div>
+
+<div class="card">
+  <h2>学习侧实时 <span class="n">直接读本机 localStorage —— 今天打一次卡，这里立刻变</span></h2>
+  <div class="aud-kpis" id="auditLearn"></div>
+  <div id="auditLearnNote" class="n" style="margin-top:9px"></div>
+</div>
+
+<div class="card">
+  <h2>钱花在哪 · 东西长在哪 <span class="n">token 占比 vs 代码行占比，差得越远越说明"建了没用"</span></h2>
+  <div class="aud" id="auditBoards"></div>
+</div>
+
+<div class="card">
+  <h2>趋势 <span class="n">每次跑 selfaudit.py 追加一个点（最多留 60 天）</span></h2>
+  <div class="aud-trend" id="auditTrend"></div>
+  <div class="aud-x" id="auditTrendX"></div>
+</div>
+
+<div class="card" id="auditFallback" hidden>
+  <h2>还没有开发侧数据</h2>
+  <p class="n">在 <code>wb-site\tools\token-dashboard</code> 里跑一次 <code>python selfaudit.py</code>，刷新本页就有内容了。</p>
+</div>
+</section>
+</div>
+
+<script src="../../lib/store.js?v=1.0.281"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- 存储：优先用作战台统一数据层，独立打开时退回 localStorage ----------
+  var NS = 'aiIntrospect';
+  var hasStore = typeof window.WBStore === 'object' && window.WBStore;
+  function load(key, def) {
+    try {
+      if (hasStore) { var v = window.WBStore.get(NS + '.' + key); return v === undefined ? def : v; }
+      var raw = localStorage.getItem(NS + '_' + key);
+      return raw ? JSON.parse(raw) : def;
+    } catch (e) { return def; }
+  }
+  function save(key, val) {
+    try {
+      if (hasStore) window.WBStore.set(NS + '.' + key, val);
+      else localStorage.setItem(NS + '_' + key, JSON.stringify(val));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // ---------- 类别 ----------
+  var CATS = [
+    { k: 'syntax',      n: '编译/语法', c: '#8b9df0' },
+    { k: 'type',        n: '类型',      c: '#5aa2ff' },
+    { k: 'runtime',     n: '运行时',    c: '#ff6b6b' },
+    { k: 'env',         n: '环境/依赖', c: '#ff8c42' },
+    { k: 'concurrency', n: '并发/时序', c: '#b477f5' },
+    { k: 'data',        n: '数据/边界', c: '#4ecdc4' },
+    { k: 'logic',       n: '逻辑',      c: '#ffd93d' },
+    { k: 'perf',        n: '性能',      c: '#3fd48b' },
+    { k: 'security',    n: '安全',      c: '#e879a6' },
+    // 无障碍：和「逻辑」不是一回事 —— 逻辑错是算错，无障碍错是有人根本用不了
+    { k: 'a11y',        n: '无障碍',    c: '#4d9de0' },
+    // 写作类：代码坏了会报错，文章烂了不会 —— 这四类比 bug 更难自己发现
+    { k: 'expression',  n: '表达（空话）',   c: '#c9a227' },
+    { k: 'evidence',    n: '依据（假精确）', c: '#e07a5f' },
+    { k: 'structure',   n: '结构（注水）',   c: '#81b29a' },
+    { k: 'agency',      n: '施动（谁负责）', c: '#7d8cc4' }
+  ];
+  function catOf(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i].k === k) return CATS[i]; return CATS[0]; }
+
+  // ---------- 训练题库：全部来自真实踩坑 ----------
+  var SEED = [
+    {
+      q: 'PowerShell 报错：\n无法将“try”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。\n\n出错的代码大致是：\n  "node: " + (try { node -v } catch { "none" })',
+      a: 'PowerShell 5.1 里 try/catch 是「语句」，不是「表达式」，不能出现在 ( ) 里求值。\n必须改成先赋值再拼接：\n  $v = "none"; try { $v = node -v } catch {}\n  "node: " + $v',
+      cat: 'syntax',
+      lesson: 'PowerShell 没有 C# 那种表达式化的 try'
+    },
+    {
+      q: 'Node 里用正则 /\\b(?:来源|出处)\\s*[:：]/ 去匹配中文，永远匹配不到，但英文 source: 可以。',
+      a: 'JS 的 \\b 词边界依赖 \\w，而 \\w 只包含 ASCII 字母数字下划线。中文字符不算「词字符」，所以「据」和「来」之间不存在词边界，\\b来源 永远不成立。\n中文分支必须去掉 \\b。',
+      cat: 'syntax',
+      lesson: '中文正则不要用 \\b'
+    },
+    {
+      q: 'HTML 里有 data-src="peki.html"，我的断链检查把它当成 src 引用，报了「文件不存在」的假错。',
+      a: '正则用了 \\b(?:href|src)，而 "data-src" 里 - 和 s 之间正好是词边界（- 非词字符，s 是词字符），所以 src 被单独匹配到了。\n改用 (?<![-\\w]) 排除前导 - 和字母数字。',
+      cat: 'logic',
+      lesson: '\\b 会匹配到 data-src 里的 src'
+    },
+    {
+      q: '断链检查写了很久，但页面上有些 <script src="缺失.js"> 一直没被报出来。',
+      a: '检查前先把 <script>...</' + 'script> 整块剥掉了（为了躲开 JS 里的模板字符串），而开标签 <script src="x"> 正好在块内，于是所有外链脚本的存在性检查全部失效。\n必须在剥离前先单独抽取 <script src>。',
+      cat: 'logic',
+      lesson: '剥离代码块会连带剥掉开标签'
+    },
+    {
+      q: '脱敏构建脚本重建后，新加的文件始终没出现在产物目录里，但仓库里明明有。',
+      a: '构建用 git ls-files 取文件列表，只包含「git 跟踪」的文件。未跟踪的新文件（?? 状态）永远拿不到，必须先 git add（或提交）。',
+      cat: 'env',
+      lesson: '基于 git ls-files 的构建看不到未跟踪文件'
+    },
+    {
+      q: 'PowerShell 里 node script.js > out.json 之后，用 JSON.parse 读出来报「Unexpected token ﻿」/ 乱码。',
+      a: 'PowerShell 的 > 重定向默认写 UTF-16LE（带 BOM），不是 UTF-8。\n要么用 | Out-File -Encoding utf8，要么直接管道给下游进程，或者用 [System.IO.File]::WriteAllText 显式指定 UTF8。',
+      cat: 'env',
+      lesson: 'PowerShell 的 > 不是 UTF-8'
+    },
+    {
+      q: '一份技术文档里每句话都以同一个产品名开头（workbench…×3），被判成「注水 / 重复」。',
+      a: '用「句首 8 字相同出现 3 次以上」判断重复，衡量的其实是「是否同一个主语」，不是「是否同一段内容」。\n换成字符 4-gram 集合的 Jaccard 相似度（≥0.75）才是真正在测内容重合。',
+      cat: 'logic',
+      lesson: '前缀相同 ≠ 内容重复'
+    },
+    {
+      q: '一份几乎全是表格的清单文档，被判「重复率 100%」。',
+      a: '剥掉表格后正文只剩 4 句散文，其中 2 句相似 → 2/4 = 100%。\n这是采样问题不是注水。比率必须有分母下限，散文句数不足 20 时应当放弃判定。',
+      cat: 'data',
+      lesson: '分母太小不许判比率'
+    },
+    {
+      q: '页面里 token:\'wb_token\' 被安全扫描判成「硬编码凭据」。',
+      a: '那其实是 localStorage 的键名前缀（{base:\'wb_api_base\', token:\'wb_token\'}），不是凭据。\n泛化的 token/api_key 赋值必须要求值足够长（≥16）且不像标识符（不能是纯小写+下划线）。',
+      cat: 'security',
+      lesson: '键名不是密钥，长度+形状才是判据'
+    },
+    {
+      q: '同样的 token 判断，还遇到 api_key=\'+ENV.X 被判成凭据。',
+      a: '那是字符串拼接（值来自变量），不是字面量。\n判断时值以 + 开头、或含 ${ 插值，就应视为表达式而非密钥。',
+      cat: 'security',
+      lesson: '拼接表达式不是密钥字面量'
+    },
+    {
+      q: '页面里 <img> 被注释掉了（<!-- <img src=x> -->），无障碍检查仍然报「缺 alt」。',
+      a: '检查跑在原始 HTML 上，没剥 HTML 注释。注释掉的标记不参与渲染，不应参与判定。\n注释必须在所有 web 检查之前统一剥离。',
+      cat: 'logic',
+      lesson: '注释掉的标记不是页面内容'
+    },
+    {
+      q: 'JavaScript 里 href="${esc(url)}" 这种模板字符串，被断链检查报成「指向不存在的文件」。',
+      a: '模板字符串里的 ${...} 是运行时插值，不是路径。\n检查前要剥掉 <script> 块，并过滤含 ${ / {{ / 反引号的引用。',
+      cat: 'logic',
+      lesson: '模板字符串不是链接'
+    },
+    {
+      q: 'TypeScript 报 Type \'string\' is not assignable to type \'number\'，我加了 as any 之后不报了。\n但线上出现了 NaN。',
+      a: 'as any 只是让类型检查闭嘴，运行时数据仍然是字符串。\n根因是接口把数字序列化成了字符串（JSON 里 "12" 而不是 12），应该在边界处转换（Number() / zod schema），而不是在消费处压掉类型。',
+      cat: 'type',
+      lesson: '类型错误是信息，压掉它就丢掉了信息'
+    },
+    {
+      q: '列表页偶发报错：Cannot read properties of undefined (reading \'map\')\n刷新一下又好了。',
+      a: '接口失败时返回的是 undefined 而不是 []，渲染前没兜底。\n根因是把「请求失败」「加载中」「空列表」当成同一种状态。应当拆成三态：loading / error / empty，各自渲染。',
+      cat: 'runtime',
+      lesson: 'undefined 通常是"还没到"或"失败了"，不是"空"'
+    },
+    {
+      q: '快速切换 Tab 时，偶尔会看到上一个 Tab 的数据出现在当前 Tab 里。\n加了个 sleep(200) 之后好像好了一点。',
+      a: '典型竞态：请求 A（旧 Tab）和 B（新 Tab）并发，A 后返回但先发出，于是覆盖了 B 的结果。\nsleep 只是降低概率。正确修法是给每次请求打序号，只接受最新一次的结果；或用 AbortController 取消旧请求。',
+      cat: 'concurrency',
+      lesson: 'sleep 治不了竞态，要说清谁和谁在竞争'
+    },
+    {
+      q: '列表 3000 条数据时页面卡死，滚动掉帧到个位数。数据量本身不大（约 800KB）。',
+      a: '一次性 innerHTML 插入 3000 个 DOM 节点，瓶颈在 DOM 插入与布局，不在网络或数据。\n应当分页或虚拟滚动（只渲染视口内约 20 条）。判断依据：把数据量降到 100 条就流畅，说明是渲染量问题。',
+      cat: 'perf',
+      lesson: '先分清瓶颈在网络、数据还是 DOM'
+    }
+  ];
+
+  // ---------- 陷阱清单（真实坑） ----------
+  var TRAPS = [
+    ['中文正则里的 \\b', '\\b 依赖 ASCII 的 \\w，中文字符之间没有词边界。<code>\\b来源</code> 永远不匹配。', '中文分支去掉 \\b'],
+    ['<code>\\b</code> 会漏进 <code>data-src</code>', '匹配 <code>src</code> 时，<code>data-src</code> 里的 <code>-s</code> 之间正好是词边界。', '用 <code>(?&lt;![-\\w])</code> 排除'],
+    ['剥离代码块会连带剥掉开标签', '为了躲模板字符串而剥 <code>&lt;script&gt;…&lt;/script&gt;</code>，把 <code>&lt;script src&gt;</code> 也剥了。', '先抽 src，再剥块'],
+    ['基于 <code>git ls-files</code> 的构建看不到未跟踪文件', '新文件在 <code>??</code> 状态时永远不会被复制进产物。', '先 <code>git add</code>'],
+    ['PowerShell 的 <code>&gt;</code> 默认写 UTF-16', '重定向出来的文件不是 UTF-8，下游解析报 BOM 乱码。', '用 <code>-Encoding utf8</code> 或管道'],
+    ['PowerShell 5.1 没有 <code>`e</code> 转义', '想剥 ANSI 色码却写 <code>`e</code>，PS 5.1 不认（PS 6+ 才有）。', '用 <code>[char]27</code>'],
+    ['<code>catch {}</code> 让故障不可观测', '报错消失但故障还在，没人能发现。', '至少 <code>console.error</code> 带上下文'],
+    ['只看文件名的 title 会给自己作证', '把文档标题（往往就是文件名）算进「引用依据」，等于让文档自我证明。', '依据只从正文提取'],
+    ['注释掉的标记不是内容', '注释里的 <code>&lt;img&gt;</code> 没有 alt，但也不该被判无障碍问题。', '所有检查前先剥注释'],
+    ['<code>ConvertFrom-Json</code> 遇到超大 JSON 会失败', 'version.json 之类几 MB 的文件在 PowerShell 里解析会报错，且报错信息很难读。', '用 node 解析，或只读需要的字段'],
+    ['内联 JS 里写死了 <code>&lt;/script&gt;</code>', 'HTML 的 <code>&lt;script&gt;</code> 块由第一个 <code>&lt;/script&gt;</code> 序列终止，与 JS 字符串上下文无关。在字符串里直接写它，整个页面脚本会从那里被截断——看起来"语法没错"，实际全坏。', '把结束标签拆成两段字符串拼接，或改用 HTML 实体']
+  ];
+
+  // ---------- 状态 ----------
+  var state = {
+    entries: load('entries', []),
+    seen: load('seenDrills', []),
+    current: null,
+    cat: null,
+    winner: null
+  };
+
+  function persist() {
+    save('entries', state.entries);
+    save('seenDrills', state.seen);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  // ---------- 渲染：指标 ----------
+  function renderStats() {
+    var total = state.entries.length;
+    var mine = 0, ai = 0, none = 0;
+    for (var i = 0; i < total; i++) {
+      var w = state.entries[i].winner;
+      if (w === 'me') mine++; else if (w === 'ai') ai++; else none++;
+    }
+    var rate = total ? Math.round((mine / total) * 100) : 0;
+    var unverified = state.entries.filter(function (e) { return !e.actual; }).length;
+
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><div class="k">记录总数</div><div class="v">' + total + '</div></div>' +
+      '<div class="stat"><div class="k">我先猜对</div><div class="v" style="color:var(--ok)">' + rate + '<small>%</small></div></div>' +
+      '<div class="stat"><div class="k">AI 先猜对</div><div class="v" style="color:var(--blue)">' + ai + '</div></div>' +
+      '<div class="stat"><div class="k">都没猜对</div><div class="v" style="color:var(--danger)">' + none + '</div></div>' +
+      '<div class="stat"><div class="k">待查清</div><div class="v" style="color:var(--warn)">' + unverified + '</div></div>';
+  }
+
+  // ---------- 渲染：盲区分布 ----------
+  function renderBars() {
+    var miss = {};   // 我猜错的次数
+    var all = {};
+    state.entries.forEach(function (e) {
+      all[e.cat] = (all[e.cat] || 0) + 1;
+      if (e.winner !== 'me') miss[e.cat] = (miss[e.cat] || 0) + 1;
+    });
+    var max = 1;
+    CATS.forEach(function (c) { if ((miss[c.k] || 0) > max) max = miss[c.k]; });
+
+    var html = '';
+    var shown = CATS.filter(function (c) { return all[c.k]; });
+    if (!shown.length) {
+      document.getElementById('bars').innerHTML = '<div class="empty">还没有记录。先记一条，盲区图才有意义。</div>';
+      return;
+    }
+    // 按猜错次数降序：最上面就是最不敏感的类别
+    shown.sort(function (a, b) { return (miss[b.k] || 0) - (miss[a.k] || 0); });
+    shown.forEach(function (c) {
+      var n = miss[c.k] || 0;
+      var pct = Math.round((n / max) * 100);
+      html += '<div class="bar">' +
+        '<span class="name">' + esc(c.n) + '</span>' +
+        '<span class="track"><span class="fill" style="width:' + pct + '%;background:' + c.c + '"></span></span>' +
+        '<span class="num">' + n + '</span>' +
+        '</div>';
+    });
+    document.getElementById('bars').innerHTML = html +
+      '<div class="hint" style="margin-top:8px">数字 = 这个类别里「我没猜对」的次数。排第一的就是下一个要补的方向。</div>';
+  }
+
+  // ---------- 渲染：账本列表 ----------
+  function renderLedger() {
+    var list = document.getElementById('ledgerList');
+    document.getElementById('ledgerCount').textContent = state.entries.length ? state.entries.length + ' 条' : '';
+    if (!state.entries.length) {
+      list.innerHTML = '<div class="empty">账本是空的。下一次 AI 给了方案、你判断了，就来记一条。</div>';
+      return;
+    }
+    var rows = state.entries.slice().sort(function (a, b) { return b.ts - a.ts; }).map(function (e) {
+      var c = catOf(e.cat);
+      var wLabel = e.winner === 'me' ? '<span class="tag me">我先猜对</span>'
+        : e.winner === 'ai' ? '<span class="tag ai">AI 先猜对</span>'
+          : '<span class="tag none">都没猜对</span>';
+      var guesses = (e.guesses || []).filter(Boolean).map(function (g, i) {
+        return '<div style="color:var(--muted);font-size:12.5px">' + (i + 1) + '. ' + esc(g) + '</div>';
+      }).join('');
+      return '<div class="entry">' +
+        '<div class="top">' +
+          '<div class="sym">' + esc(e.symptom || '（未填现象）') + '</div>' +
+          '<div class="meta">' + fmtDate(e.ts) + '</div>' +
+        '</div>' +
+        '<div style="margin-top:7px">' + wLabel +
+          '<span class="tag" style="background:' + c.c + '22;color:' + c.c + '">' + esc(c.n) + '</span>' +
+          (e.actual ? '' : '<span class="tag" style="background:rgba(255,140,66,.16);color:var(--warn)">待查清</span>') +
+        '</div>' +
+        (guesses ? '<div style="margin-top:6px">' + guesses + '</div>' : '') +
+        (e.actual ? '<div class="actual">' + esc(e.actual) + '</div>' : '') +
+        (e.lesson ? '<div class="lesson">教训：' + esc(e.lesson) + '</div>' : '') +
+        '<div style="margin-top:9px"><button class="mini" data-del="' + e.id + '">删除</button></div>' +
+      '</div>';
+    });
+    list.innerHTML = rows.join('');
+    Array.prototype.forEach.call(list.querySelectorAll('[data-del]'), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-del');
+        state.entries = state.entries.filter(function (x) { return x.id !== id; });
+        persist(); renderAll();
+      };
+    });
+  }
+
+  // ---------- 渲染：陷阱 ----------
+  function renderTraps() {
+    document.getElementById('trapList').innerHTML = TRAPS.map(function (t) {
+      return '<div class="trap"><b>' + t[0] + '</b>' +
+        '<div class="why">' + t[1] + '</div>' +
+        '<div class="why" style="color:var(--teal)">→ ' + t[2] + '</div></div>';
+    }).join('');
+  }
+
+  function renderAll() { renderStats(); renderBars(); renderLedger(); }
+
+  // ---------- 类别 chips ----------
+  (function buildCatChips() {
+    var box = document.getElementById('catChips');
+    box.innerHTML = CATS.map(function (c) {
+      return '<button class="chip" data-cat="' + c.k + '" aria-pressed="false">' + c.n + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-cat]'), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-cat');
+        state.cat = (state.cat === k) ? null : k;
+        Array.prototype.forEach.call(box.querySelectorAll('[data-cat]'), function (x) {
+          var on = x.getAttribute('data-cat') === state.cat;
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          x.style.background = on ? catOf(state.cat).c : 'transparent';
+        });
+      };
+    });
+  })();
+
+  // ---------- winner chips ----------
+  Array.prototype.forEach.call(document.querySelectorAll('#winnerChips [data-w]'), function (b) {
+    b.onclick = function () {
+      var w = b.getAttribute('data-w');
+      state.winner = (state.winner === w) ? null : w;
+      Array.prototype.forEach.call(document.querySelectorAll('#winnerChips [data-w]'), function (x) {
+        var on = x.getAttribute('data-w') === state.winner;
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        x.style.background = on ? (state.winner === 'me' ? '#3fd48b' : state.winner === 'ai' ? '#5aa2ff' : '#ff6b6b') : 'transparent';
+      });
+    };
+  });
+
+  // ---------- 与 slopgate 层4 打通 ----------
+  // 本地账本照常工作；能连上后端时把记录推过去，让门禁排序用上真实数据。
+  // 离线 / file:// 打开 / 后端没起，都静默降级——绝不因为同步失败丢本地记录。
+  function syncEntries(list) {
+    if (!list || !list.length) return;
+    try {
+      fetch('/api/slop/blindspot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entries: list })
+      }).catch(function () {});
+    } catch (e) { /* 无 fetch 环境，忽略 */ }
+  }
+  function syncEntry(e) { if (e && e.id) syncEntries([e]); }
+
+  // ---------- 加一条 ----------
+  function newId() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function addEntry(data, silent) {
+    var e = {
+      id: newId(), ts: Date.now(),
+      symptom: data.symptom || '',
+      guesses: data.guesses || [],
+      actual: data.actual || '',
+      winner: data.winner || 'none',
+      cat: data.cat || 'logic',
+      lesson: data.lesson || ''
+    };
+    state.entries.push(e);
+    persist(); renderAll();
+    syncEntry(e);
+    if (!silent) {
+      document.getElementById('addHint').textContent = '已存入账本 ✓';
+      setTimeout(function () { document.getElementById('addHint').textContent = ''; }, 2000);
+    }
+    return e;
+  }
+
+  document.getElementById('btnAdd').onclick = function () {
+    var sym = document.getElementById('fSym').value.trim();
+    if (!sym) { document.getElementById('addHint').textContent = '至少填一下「现象」'; return; }
+    if (!state.cat) { document.getElementById('addHint').textContent = '选一个错误类别'; return; }
+    if (!state.winner) { document.getElementById('addHint').textContent = '选一下谁先猜对'; return; }
+    addEntry({
+      symptom: sym,
+      guesses: [document.getElementById('g1').value, document.getElementById('g2').value, document.getElementById('g3').value],
+      actual: document.getElementById('fActual').value.trim(),
+      winner: state.winner,
+      cat: state.cat,
+      lesson: document.getElementById('fLesson').value.trim()
+    });
+    ['fSym', 'g1', 'g2', 'g3', 'fActual', 'fLesson'].forEach(function (id) { document.getElementById(id).value = ''; });
+  };
+
+  // ---------- 训练 ----------
+  function pickDrill() {
+    var pool = SEED.filter(function (d, i) { return state.seen.indexOf(i) < 0; });
+    if (!pool.length) {
+      state.seen = [];
+      pool = SEED.slice();
+    }
+    var idx = SEED.indexOf(pool[Math.floor(Math.random() * pool.length)]);
+    state.current = { idx: idx, case: SEED[idx] };
+    document.getElementById('drillQ').textContent = SEED[idx].q;
+    document.getElementById('drillMeta').textContent =
+      '题库 ' + SEED.length + ' 题 · 已练 ' + state.seen.length + ' 题' + (state.seen.length >= SEED.length ? '（练完一轮，重新开始）' : '');
+    document.getElementById('drillAnswer').innerHTML = '';
+    ['d1', 'd2', 'd3'].forEach(function (id) { document.getElementById(id).value = ''; });
+    document.getElementById('btnReveal').disabled = false;
+  }
+
+  document.getElementById('btnNextDrill').onclick = pickDrill;
+
+  document.getElementById('btnReveal').onclick = function () {
+    var cur = state.current;
+    if (!cur) return;
+    var guesses = [document.getElementById('d1').value, document.getElementById('d2').value, document.getElementById('d3').value];
+    var c = catOf(cur.case.cat);
+    document.getElementById('drillAnswer').innerHTML =
+      '<div class="reveal"><b>实际原因</b><br>' + esc(cur.case.a) +
+      '<div style="margin-top:8px;color:var(--warn)">教训：' + esc(cur.case.lesson) + '</div>' +
+      '<div style="margin-top:6px;color:var(--muted)">类别：<span style="color:' + c.c + '">' + esc(c.n) + '</span></div></div>' +
+      '<div style="margin-top:12px"><div class="hint">你猜对了吗？（会自动记进账本）</div>' +
+      '<div class="row" style="margin-top:8px">' +
+        '<button class="ghost" data-self="me">我猜对了</button>' +
+        '<button class="ghost" data-self="ai">没想到（记为盲区）</button>' +
+        '<button class="ghost" data-self="skip">跳过不记</button>' +
+      '</div></div>';
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-self]'), function (b) {
+      b.onclick = function () {
+        var self = b.getAttribute('data-self');
+        if (self !== 'skip') {
+          addEntry({
+            symptom: cur.case.q,
+            guesses: guesses,
+            actual: cur.case.a,
+            winner: self === 'me' ? 'me' : 'none',
+            cat: cur.case.cat,
+            lesson: cur.case.lesson
+          }, true);
+        }
+        if (state.seen.indexOf(cur.idx) < 0) state.seen.push(cur.idx);
+        persist();
+        document.getElementById('drillAnswer').innerHTML =
+          '<div class="reveal">' + (self === 'skip' ? '已跳过，未记录。' : '已记入账本 ✓') +
+          ' <span style="color:var(--muted)">点「换一题」继续。</span></div>';
+        renderAll();
+      };
+    });
+    document.getElementById('btnReveal').disabled = true;
+  };
+
+  // ---------- tabs ----------
+  var priLoaded = false;
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs [data-tab]'), function (b) {
+    b.onclick = function () {
+      var t = b.getAttribute('data-tab');
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs [data-tab]'), function (x) {
+        x.setAttribute('aria-selected', x === b ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (s) {
+        s.classList.toggle('on', s.id === 'tab-' + t);
+      });
+      // 首次进「必读门禁」自动拉一次，省一次点击
+      if (t === 'priority' && !priLoaded) { priLoaded = true; loadPriority(); }
+      // 自省页签每次都重算（读最新 selfaudit.json + 重新读本机 localStorage），不做一次性缓存
+      if (t === 'audit') { audLoad(); }
+    };
+  });
+
+  // ---------- 导入导出 ----------
+  document.getElementById('btnExport').onclick = function () {
+    var data = JSON.stringify({ entries: state.entries, seenDrills: state.seen, exportedAt: new Date().toISOString() }, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ai-introspect-' + fmtDate(Date.now()) + '.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  };
+  document.getElementById('btnImport').onclick = function () { document.getElementById('fileImport').click(); };
+  document.getElementById('fileImport').onchange = function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var o = JSON.parse(reader.result);
+        if (Array.isArray(o.entries)) {
+          state.entries = state.entries.concat(o.entries);
+          if (Array.isArray(o.seenDrills)) state.seen = o.seenDrills;
+          persist(); renderAll();
+          alert('已导入 ' + o.entries.length + ' 条记录');
+        } else alert('文件里没有 entries 数组');
+      } catch (e) { alert('导入失败：' + e.message); }
+      ev.target.value = '';
+    };
+    reader.readAsText(f);
+  };
+
+  // ---------- 必读门禁（拉取层4 排序）----------
+  function renderPriority(j) {
+    var out = document.getElementById('priOut');
+    var pct = Math.round((j.hitRate || 0) * 100);
+    document.getElementById('priStat').textContent =
+      '后端账本 ' + (j.total || 0) + ' 条 · 判断命中率 ' + pct + '%';
+
+    var bars = (j.cats || []).map(function (c) {
+      var max = Math.max(1, Math.max.apply(null, (j.cats || []).map(function (x) { return x.missed; })));
+      var w = Math.round((c.missed / max) * 100);
+      var col = c.missed === 0 ? '#3fd48b' : c.missRate >= 0.6 ? '#ff6b6b' : '#ff8c42';
+      return '<div class="bar"><span class="name">' + esc(c.name || c.cat) + '</span>' +
+        '<span class="track"><span class="fill" style="width:' + w + '%;background:' + col + '"></span></span>' +
+        '<span class="num">' + c.missed + '/' + c.total + '</span></div>';
+    }).join('') || '<div class="empty">后端还没有记录</div>';
+
+    var blind = (j.blindCats || []).map(function (c) {
+      var head = c.hasGate
+        ? esc(c.name) + ' <span style="color:var(--muted);font-weight:400">（' + c.missed + '/' + c.total + ' · 已有门禁覆盖）</span>'
+        : esc(c.name) + ' <span style="color:var(--warn);font-weight:400">（' + c.missed + '/' + c.total + ' · 无静态门禁，人工过）</span>';
+      var checks = (c.checks || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+      return '<div class="blindcat"><div class="bc-h">' + head + '</div>' +
+        (checks ? '<ul class="chk-list">' + checks + '</ul>' : '') + '</div>';
+    }).join('') || '<div class="empty">还没有盲区数据</div>';
+
+    // 按类别归并：同类别的门禁优先级必然相同，逐条列会把列表刷满且信息重复
+    var groups = [];
+    var seen = {};
+    (j.ranked || []).forEach(function (r) {
+      if (!(r.cat in seen)) {
+        seen[r.cat] = groups.length;
+        groups.push({ cat: r.cat, priority: r.priority, missed: r.catMissed, total: r.catTotal, gates: [] });
+      }
+      groups[seen[r.cat]].gates.push(r.gate);
+    });
+
+    var ranked = groups.slice(0, 8).map(function (g) {
+      var col = g.priority >= 60 ? 'var(--danger)' : g.priority >= 25 ? 'var(--warn)' : 'var(--muted)';
+      var name = (j.categories && j.categories[g.cat]) || g.cat;
+      return '<div class="pri">' +
+        '<span class="p" style="color:' + col + '">P' + g.priority + '</span>' +
+        '<span class="g">' + esc(name) + ' <span style="color:var(--muted);font-weight:400">' + g.missed + '/' + g.total + '</span></span>' +
+        '<span class="w">' + g.gates.map(esc).join(' · ') + '</span>' +
+        '</div>';
+    }).join('') || '<div class="empty">还没有可排序的门禁</div>';
+
+    out.innerHTML =
+      (j.hint ? '<div class="hint" style="margin-top:10px;color:var(--warn)">' + esc(j.hint) + '</div>' : '') +
+      '<div class="hint" style="margin-top:14px">盲区分布（我没猜对的次数）</div><div class="bars">' + bars + '</div>' +
+      '<div class="hint" style="margin-top:16px">你的盲区 → 该盯什么</div>' + blind +
+      '<div class="hint" style="margin-top:16px">必读门禁（按你的盲区排序）</div>' + ranked;
+  }
+
+  function loadPriority() {
+    var out = document.getElementById('priOut');
+    document.getElementById('priStat').textContent = '拉取中…';
+    fetch('/api/slop/blindspot', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || '后端返回异常');
+        renderPriority(j);
+      })
+      .catch(function (e) {
+        document.getElementById('priStat').textContent = '';
+        out.innerHTML = '<div class="hint" style="color:var(--warn);margin-top:10px">' +
+          '拉不到层4 数据：' + esc(e.message) + '<br>' +
+          '需要本地服务（http://127.0.0.1:8080 起 serve.py）。离线时账本仍可正常记录，只是没有个性化排序。</div>';
+      });
+  }
+
+  document.getElementById('btnPri').onclick = loadPriority;
+
+  document.getElementById('btnSync').onclick = function () {
+    var n = state.entries.length;
+    if (!n) { document.getElementById('priStat').textContent = '本地账本是空的'; return; }
+    document.getElementById('priStat').textContent = '推送 ' + n + ' 条…';
+    try {
+      fetch('/api/slop/blindspot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entries: state.entries })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || '推送失败');
+        document.getElementById('priStat').textContent = '新增 ' + j.added + ' 条，重复跳过 ' + j.skipped + ' 条';
+        if (j.report) renderPriority(j.report);
+      }).catch(function (e) {
+        document.getElementById('priStat').textContent = '推送失败：' + e.message;
+      });
+    } catch (e) {
+      document.getElementById('priStat').textContent = '推送失败：' + e.message;
+    }
+  };
+
+  // ---------- 开发行为自省（数据驱动 · 每次进页面重算） ----------
+  // 开发侧：同目录 selfaudit.json（tools/token-dashboard/selfaudit.py 生成，可被采集守护定时刷新）
+  // 学习侧：本机 localStorage（打卡 / 题库 / 双线任务 / 今日待办 / 二级练习）
+  // 两边合成 → 结论随数据变化：今天打一次卡、做一道题，这里的分数和判断就会变。
+  var AUD_URL = 'selfaudit.json';
+  var AUD_ICON = { good: '✅', warn: '⚠️', bad: '❌' };
+  var AUD_CLS = { good: 'st-g', warn: 'st-w', bad: 'st-b' };
+
+  function audNum(n) { return (Number(n) || 0).toLocaleString('zh-CN'); }
+  function audShort(n) {
+    n = Number(n) || 0;
+    if (n >= 1e8) return (n / 1e8).toFixed(2) + ' 亿';
+    if (n >= 1e4) return (n / 1e4).toFixed(1) + ' 万';
+    return String(Math.round(n));
+  }
+  function audKpi(v, label, cls) {
+    return '<div class="aud-kpi"><b class="' + (cls || '') + '">' + v + '</b><small>' + label + '</small></div>';
+  }
+
+  function audReadLearn(snap, snapAt) {
+    function ls(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+    var streak = ls('wb_hub_streak') || {};
+    var quiz = ls('wb_quiz_progress_v1') || {};
+    var dual = ls('wb_example_dual_v1') || {};
+    var hub = ls('wb_hub_data') || {};
+    var c2p = ls('wb_c2office_practice') || [];
+    var qk = Object.keys(quiz);
+    var tried = 0, cor = 0;
+    qk.forEach(function (k) { tried += (quiz[k].tried || 0); cor += (quiz[k].correct || 0); });
+    var tasksAll = (dual.tasks || []);
+    var done = tasksAll.filter(function (t) { return t.done; }).length;
+    var sample = tasksAll.filter(function (t) { return String(t.ti || '').indexOf('示例') >= 0; }).length;
+    var todos = (hub.todos || []);
+    var todosDone = todos.filter(function (t) { return t.done; }).length;
+    var L = {
+      source: 'localStorage（实时）',
+      streakDays: Number(streak.n) || 0,
+      streakLast: streak.last || '',
+      quizItems: qk.length, quizTried: tried, quizCorrect: cor,
+      quizRate: tried ? Math.round(cor / tried * 100) : 0,
+      tasksAll: tasksAll.length, tasksSample: sample, tasksDone: done,
+      todos: todos.length, todosDone: todosDone,
+      c2Practice: (c2p || []).length,
+      traces: (Number(streak.n) > 0 ? 1 : 0) + (qk.length > 0 ? 1 : 0) + (done > 0 ? 1 : 0) + (todosDone > 0 ? 1 : 0)
+    };
+    // 8080 origin 下读不到 file:// 的学习数据（localStorage 按 origin 隔离）→ 用 selfaudit.json 里的快照兜底
+    if (L.streakDays === 0 && L.quizItems === 0 && L.tasksAll === 0 && snap) {
+      L = {
+        source: '快照 · 生成于 ' + (snapAt || '—'),
+        streakDays: Number(snap.streak_days) || 0,
+        streakLast: snap.streak_last || '',
+        quizItems: Number(snap.quiz_items) || 0,
+        quizTried: Number(snap.quiz_tried) || 0,
+        quizCorrect: Number(snap.quiz_correct) || 0,
+        quizRate: Number(snap.quiz_rate) || 0,
+        tasksAll: Number(snap.tasks_all) || 0,
+        tasksSample: Number(snap.tasks_sample) || 0,
+        tasksDone: Number(snap.tasks_done) || 0,
+        todos: Number(snap.todos) || 0,
+        todosDone: Number(snap.todos_done) || 0,
+        c2Practice: Number(snap.c2_practice) || 0,
+        traces: Number(snap.traces) || 0
+      };
+    }
+    return L;
+  }
+
+  function audLearnScore(L) {
+    var s = 0;
+    s += Math.min(L.streakDays / 30, 1) * 30;                 // 打卡：连续 30 天满分
+    s += Math.min(L.quizTried / 200, 1) * 40;                 // 题库：200 次作答满分
+    s += (L.tasksAll ? L.tasksDone / L.tasksAll : 0) * 20;    // 任务完成率
+    s += (L.todos ? L.todosDone / L.todos : 0) * 10;          // 待办完成率
+    return Math.round(s);
+  }
+
+  function audRenderMetrics(list) {
+    var box = document.getElementById('auditMetrics');
+    if (!list || !list.length) { box.innerHTML = '<div class="n">暂无指标</div>'; return; }
+    box.innerHTML = list.map(function (m) {
+      var cls = AUD_CLS[m.status] || '';
+      return '<div class="aud-item ' + cls + '">' +
+        '<div class="hd"><span>' + (AUD_ICON[m.status] || '•') + '</span><span>' + esc(m.label) + '</span>' +
+        '<span class="v">' + (typeof m.value === 'number' ? audNum(m.value) : esc(String(m.value))) +
+        ' <small class="n">' + esc(m.unit) + '</small></span></div>' +
+        '<div class="th">阈值：' + esc(m.threshold) + '</div>' +
+        '<div class="ins">' + esc(m.insight) + '</div>' +
+        '<div class="act"><b>处方：</b>' + esc(m.action) + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function audRenderBoards(boards) {
+    var box = document.getElementById('auditBoards');
+    if (!boards || !boards.length) { box.innerHTML = '<div class="n">暂无板块数据</div>'; return; }
+    var maxTok = 0;
+    boards.forEach(function (b) { maxTok = Math.max(maxTok, b.tokens || 0); });
+    box.innerHTML = boards.slice(0, 12).map(function (b) {
+      var tw = maxTok ? (b.tokens / maxTok * 100) : 0;
+      return '<div class="aud-item">' +
+        '<div class="hd"><span>' + esc(b.board) + '</span><span class="v">' + audShort(b.tokens) +
+        ' <small class="n">token · ' + (b.share || 0) + '%</small></span></div>' +
+        '<div class="aud-track"><i style="width:' + tw.toFixed(1) + '%;background:linear-gradient(90deg,#4ecdc4,#f0b429)"></i></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function audRenderTrend(hist) {
+    var box = document.getElementById('auditTrend'), ax = document.getElementById('auditTrendX');
+    if (!hist || !hist.length) { box.innerHTML = '<div class="n" style="width:100%">暂无历史</div>'; ax.innerHTML = ''; return; }
+    var max = 1;
+    hist.forEach(function (h) { max = Math.max(max, h.score || 0); });
+    box.innerHTML = hist.map(function (h) {
+      var hp = Math.max(3, (h.score || 0) / max * 100);
+      return '<i style="height:' + hp.toFixed(1) + '%" title="' + h.date + ' · 开发行为分 ' + h.score + '"></i>';
+    }).join('');
+    ax.innerHTML = '<span>' + hist[0].date + '</span><span>' + hist[hist.length - 1].date + '</span>';
+  }
+
+  function audRender(j) {
+    var d = (j && j.dev) || {};
+    var L = audReadLearn(j && j.learn, j && j.learn_snapshot_at);
+    var devScore = Number(j.score) || 0;
+    var lScore = audLearnScore(L);
+    var total = Math.round(devScore * 0.4 + lScore * 0.6);
+
+    document.getElementById('auditAt').textContent =
+      '开发侧 ' + (j.generated_at || '?') + ' · 学习侧 刚刚读取';
+
+    document.getElementById('auditKpis').innerHTML =
+      audKpi(total + ' / 100', '综合分（开发 40% + 学习 60%）', total >= 60 ? 'st-g' : total >= 40 ? 'st-w' : 'st-b') +
+      audKpi(devScore.toFixed(1), '开发行为分', devScore >= 60 ? 'st-g' : devScore >= 40 ? 'st-w' : 'st-b') +
+      audKpi(lScore, '学习侧得分', lScore >= 60 ? 'st-g' : lScore >= 30 ? 'st-w' : 'st-b') +
+      audKpi(audShort(d.tokens_measured), '实测 token', '') +
+      audKpi(audShort(d.tokens_projected_mid), '全期估算 token', '') +
+      audKpi('¥' + audNum(Math.round(d.cny_full || 0)), '全期估算花费', '') +
+      audKpi(L.traces + ' 个', '真实使用痕迹', L.traces >= 3 ? 'st-w' : 'st-b');
+
+    var verdict, vcls;
+    if (total >= 60) {
+      vcls = 'st-g';
+      verdict = '<b>值得。</b>开发投入已经在为学习服务——维持「用 &gt; 建」的节奏，别回头加功能。';
+    } else if (total >= 40) {
+      vcls = 'st-w';
+      verdict = '<b>持平偏负债。</b>东西建得够多了，但学习侧还没接上。现在每多一个功能版本，都在稀释已有资产的价值。';
+    } else {
+      vcls = 'st-b';
+      verdict = '<b>负债。</b>开发侧实测 ' + audShort(d.tokens_measured) + ' token（全期约 ' +
+        audShort(d.tokens_projected_mid) + '，折 ¥' + audNum(Math.round(d.cny_full || 0)) + '），' +
+        '学习侧只有 ' + L.traces + ' 个使用痕迹。负债不是钱，是这 ' + audNum(d.commits || 0) + ' 次提交换走的时间。';
+    }
+    document.getElementById('auditVerdict').innerHTML =
+      '<span class="' + vcls + '">' + verdict + '</span>' +
+      '<div class="n" style="margin-top:8px">判定规则：综合分 ≥60 值得 / 40~60 持平偏负债 / &lt;40 负债。' +
+      '学习侧权重 60% —— 「有没有在用」比「花了多少」更能决定这套东西值不值。</div>';
+
+    audRenderMetrics(j.metrics);
+    audRenderBoards(d.boards);
+    audRenderTrend(j.history);
+
+    document.getElementById('auditLearn').innerHTML =
+      audKpi(L.streakDays + ' 天', '打卡连续（最后 ' + (L.streakLast || '—') + '）', L.streakDays >= 7 ? 'st-g' : L.streakDays >= 1 ? 'st-w' : 'st-b') +
+      audKpi(L.quizItems + ' 题', '题库涉及题目', L.quizItems >= 30 ? 'st-g' : L.quizItems >= 5 ? 'st-w' : 'st-b') +
+      audKpi(L.quizTried + ' 次', '累计作答 · 正确率 ' + L.quizRate + '%', L.quizTried >= 50 ? 'st-g' : 'st-w') +
+      audKpi(L.tasksDone + '/' + L.tasksAll, '双线任务完成（含 ' + L.tasksSample + ' 条示例）', L.tasksDone >= 3 ? 'st-g' : 'st-b') +
+      audKpi(L.todosDone + '/' + L.todos, '今日待办完成', L.todosDone >= 1 ? 'st-g' : 'st-b') +
+      audKpi(L.c2Practice + ' 条', '二级练习记录', L.c2Practice > 0 ? 'st-g' : 'st-b');
+
+    document.getElementById('auditLearnNote').textContent =
+      '数据来源：' + L.source + '。打一次卡 / 做一道题 / 勾一个待办，刷新本页就会变（file:// 打开时读实时数据，8080 塔台里读快照）。' +
+      '开发侧靠 tools/token-dashboard/selfaudit.py 刷新（塔台采集守护定时跑）。';
+
+    document.getElementById('auditFallback').hidden = true;
+  }
+
+  function audLoad() {
+    fetch(AUD_URL, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) { audRender(j); }).catch(function (e) {
+      document.getElementById('auditFallback').hidden = false;
+      document.getElementById('auditKpis').innerHTML = '';
+      document.getElementById('auditVerdict').innerHTML = '';
+      document.getElementById('auditAt').textContent = '读不到 selfaudit.json（' + e.message + '）';
+    });
+  }
+
+  // ---------- 启动 ----------
+  renderTraps();
+  renderAll();
+  pickDrill();
+  audLoad();
+})();
+</script>
+</body>
+</html>
